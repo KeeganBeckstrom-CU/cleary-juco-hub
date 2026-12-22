@@ -75,6 +75,9 @@ window.HB = {
     return HB.tlogo(t || { short: r ? r.juco : '?' }, size);
   };
 
+  // a player's commitment: what the staff marked, else what a roster or PBR check found
+  HB.cm = (r, b) => { if (b && b.cmt && b.cmt.school) return Object.assign({ staff: true }, b.cmt); if (r && r.committed === 'Yes' && !(b && b.noCmt)) return { school: r.commit || 'a four-year school', lv: r.commitLv || '', src: r.commitSrc || r.pbr || '', at: r.commitAt || null, by: r.commitBy || 'PBR' }; return null; };
+
   // saving (editors write shared rows)
   HB.who = async () => { try { const u = await claude.use('user'); let n = null; try { n = u.name ? await u.name() : null; } catch (e) { n = null; } return (typeof n === 'string' && n) ? n : 'Coach'; } catch (e) { return 'Coach'; } };
   const warn = (ok) => document.querySelectorAll('.hb-unsaved').forEach((p) => { p.hidden = ok; });
@@ -134,7 +137,7 @@ dash.calc('hb', {
     const pin = new Map((jucos || []).map((p) => [p.juco, [+p.lat, +p.lon]]));
     return (players || []).map((r) => {
       const b = bm.get(String(r.id)) || {};
-      const cmt = r.committed === 'Yes' || !!(b.cmt && b.cmt.school);
+      const cmt = (r.committed === 'Yes' && !b.noCmt) || !!(b.cmt && b.cmt.school);
       const status = cmt ? 'Committed' : (b.ni ? 'Not interested' : 'Available');
       const impact = num(r.fit);
       let miles = num(r.miles), from = 'hometown';

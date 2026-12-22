@@ -97,12 +97,12 @@
   dash.draw('todayCmt', (el) => {
     const ix = HB.byId(), sc = HB.sc(); if (!ix || !sc) { HB.loading(el, 'players'); return; }
     el.replaceChildren(); const L = [];
-    HB.board().forEach((b, id) => { if (b.cmt && b.cmt.school) { const r = ix.get(id); if (r) L.push([r, b.cmt.school + (b.cmt.lv ? ' (' + b.cmt.lv + ')' : ''), b.cmt.at]); } });
-    ix.forEach((r) => { if (r.committed === 'Yes' && !L.find((x) => x[0].id === r.id)) L.push([r, (r.commit || 'committed') + ' (PBR)', null]); });
+    const bm = HB.board(); ix.forEach((r) => { const c = HB.cm(r, bm.get(String(r.id))); if (c) L.push([r, c.school + (c.lv ? ' (' + c.lv + ')' : ''), c.at, c.by]); });
     L.sort((a, b) => String(b[2] || '').localeCompare(String(a[2] || '')) || ((sc.get(String(b[0].id)) || {}).impact || 0) - ((sc.get(String(a[0].id)) || {}).impact || 0));
     const wk = L.filter((x) => x[2] && HB.ago(x[2]) <= 7).length;
-    el.append(HB.el('p', 'hb-note', `${L.length} committed so far · ${wk} marked in the last 7 days. Mark one from his player page; PBR commitments come in automatically.`));
-    L.slice(0, 10).forEach(([r, w, at]) => el.append(HB.prow(r, w, at ? HB.fmtD(at) : 'PBR')));
+    el.append(HB.el('p', 'hb-note', `${L.length} committed so far · ${wk} marked in the last 7 days. Found on four-year rosters and PBR, or marked from a player page.`));
+    L.slice(0, HB._allCmt ? 500 : 12).forEach(([r, w, at]) => el.append(HB.prow(r, w, at ? HB.fmtD(at) : 'PBR')));
+    if (L.length > 12) { const b = HB.el('button', 'hb-link', HB._allCmt ? 'Show fewer' : `See all ${L.length} →`); b.type = 'button'; b.addEventListener('click', () => { HB._allCmt = !HB._allCmt; dash.draw('todayCmt'); }); el.append(b); }
   });
 
   // ---------- road mode ----------
