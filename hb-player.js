@@ -15,13 +15,14 @@
     const mid = HB.el('div', 'mid');
     const kk = HB.el('div', 'hb-kick'); kk.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode(' ' + (r.juco || '')));
     mid.append(kk, HB.el('h2', 'hb-pname', r.name));
+    if (r.j27) { const mv = r.j27 !== r.juco; const n = HB.el('a', 'hb-j27' + (mv ? ' mv' : ''), mv ? 'Now at ' + r.j27 + ' (2026-27 roster) ↗' : 'Back for 2026-27 ↗'); if (/^https:\/\//.test(r.j27u || '')) { n.href = r.j27u; n.target = '_blank'; n.rel = 'noopener'; } mid.append(n); }
     const meta = [r.no ? '#' + r.no : null, r.bt ? 'B/T ' + r.bt : null, r.cls, r.home ? 'From ' + r.home : null, s && s.miles !== null ? s.miles + ' mi from Howell' : null, r.hs ? (/\bHS$|High School$/i.test(r.hs) ? r.hs : r.hs + ' HS') : null, r.major ? 'Major: ' + r.major : null].filter(Boolean);
     mid.append(HB.el('div', 'hb-pmeta', meta.join(' · ')));
     const links = HB.el('div', 'hb-links');
     const lk = (href, txt, cls) => { if (!/^https:\/\//.test(href)) return; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.className = 'hb-lbtn' + (cls ? ' ' + cls : ''); a.textContent = txt; links.append(a); };
     const q = (s) => encodeURIComponent(s);
     const nm = '"' + r.name + '"';
-    lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.juco || '') + ' baseball'), 'Google him ↗', 'g');
+    lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.j27 || r.juco || '') + ' baseball'), 'Google him ↗', 'g');
     if (r.xh) lk('https://x.com/' + q(r.xh), 'X @' + r.xh, 'on'); else lk('https://x.com/search?q=' + q(nm + ' baseball') + '&f=user', 'Find on X ↗');
     if (r.ig) lk('https://instagram.com/' + q(r.ig), 'Instagram @' + r.ig, 'on'); else lk('https://www.google.com/search?q=' + q('site:instagram.com ' + nm + ' baseball'), 'Find on Instagram ↗');
     lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.juco || '') + ' site:hudl.com OR site:youtube.com'), 'Video ↗');

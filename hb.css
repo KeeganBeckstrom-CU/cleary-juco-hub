@@ -228,3 +228,7 @@
   .hb-brk { grid-template-columns: minmax(0, 1fr) 70px 44px; } .hb-log { grid-template-columns: 48px minmax(0, 1fr); } .hb-log b, .hb-log small { display: none; }
 }
 @media print { .hb { background: #002B5C; } .hb-nav, .hb-search, .hb-controls, .hb-form { display: none; } }
+
+.hb-j27 { display: inline-block; margin: 4px 0 2px; font-size: 12.5px; font-weight: 600; color: var(--ink2, #c9d6ea); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.25); }
+.hb-j27:hover { border-bottom-color: #fff; }
+.hb-j27.mv { color: #ffc857; }
