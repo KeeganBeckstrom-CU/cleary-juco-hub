@@ -64,7 +64,7 @@
 
   dash.draw('boardList', (el) => {
     const L0 = HB.pool(); if (!L0) { HB.loading(el, 'players'); return; }
-    if (HB.memo(el, [HB.dd('hb'), HB.dd('players'), HB.dd('board'), HB.dd('contacts'), fkey(), el.clientWidth < 620])) return;
+    if (HB.memo(el, [HB.dd('hb'), HB.dd('players'), HB.dd('board'), HB.dd('contacts'), HB.dd('season'), fkey(), el.clientWidth < 620])) return;
     el.replaceChildren(); const f = HB.p(); const bm = HB.board(); const nd = HB.needs();
     const bonus = (r) => f.need ? 5 * Math.min(3, (nd[HB.pb(r)] || {}).open || 0) : 0;
     const L = L0.filter(([, s]) => f.quad === 'all' || s.quad === f.quad).sort((a, b) => (b[1].impact + bonus(b[0])) - (a[1].impact + bonus(a[0])) || b[1].get - a[1].get);

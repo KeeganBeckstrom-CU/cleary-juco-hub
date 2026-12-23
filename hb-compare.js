@@ -24,6 +24,8 @@
   const season = () => { const d = dash.data('season'); if (d.status !== 'ok' || !Array.isArray(d.data) || !d.data.length) return null; const c = HB._c.sn; if (c && c.d === d.data) return c.m; const m = new Map(); d.data.forEach((x) => m.set(String(x.gid), x)); HB._c.sn = { d: d.data, m }; return m; };
   HB.season = (r) => { const m = r && r.gid ? season() : null; return m ? m.get(String(r.gid)) || null : null; };
   HB.seasonOn = () => !!season();
+  // these two cards stay hidden until there are spring numbers to show
+  dash.onData(() => { const on = HB.seasonOn(); const t = document.getElementById('today-rise'), p = document.getElementById('p-spring'); if (t && t.hidden === on) t.hidden = !on; if (p) { const ix = HB.byId(), id = HB.p().pid; const r = on && id && ix ? ix.get(String(id)) : null; const h = !(r && HB.season(r)); if (p.hidden !== h) p.hidden = h; } });
   const kbb = (p) => { if (!p) return null; const bf = n(p.BF) || (n(p.outs) !== null ? p.outs + (n(p.H) || 0) + (n(p.BB) || 0) + (n(p.HBP) || 0) : null); return bf ? 100 * ((n(p.SO) || 0) - (n(p.BB) || 0)) / bf : null; };
   // up or down on last year: OPS by .080+ (30+ PA) or K-BB% by 5+ points (10+ IP)
   HB.trend = (r) => {
@@ -34,14 +36,14 @@
   };
   HB.trendTag = (r) => { const t = HB.trend(r); if (!t || !t.dir) return null; const e = HB.el('span', 'hb-trend ' + (t.dir > 0 ? 'up' : 'dn'), t.dir > 0 ? '▲ Rising' : '▼ Falling'); e.title = t.txt; return e; };
   dash.draw('todayRise', (el) => {
-    const card = el.closest('.hb-card'); const on = HB.seasonOn(); if (card) card.hidden = !on; if (!on) return; el.replaceChildren(); const ix = HB.byId(), sc = HB.sc(); if (!ix || !sc) return;
+    if (!HB.seasonOn()) return; el.replaceChildren(); const ix = HB.byId(), sc = HB.sc(); if (!ix || !sc) return;
     const L = []; ix.forEach((r) => { const s = sc.get(String(r.id)); if (!s || s.status !== 'Available') return; const t = HB.trend(r); if (t && t.dir) L.push([r, s, t]); });
     const show = (lab, A) => { el.append(HB.el('div', 'hb-sub', lab)); if (!A.length) el.append(HB.el('p', 'hb-note', 'Nobody yet.')); A.slice(0, 5).forEach(([r, s, t]) => el.append(HB.prow(r, t.txt, HB.trendTag(r)))); };
     show('Rising', L.filter((x) => x[2].dir > 0).sort((a, b) => b[2].z - a[2].z)); show('Falling, top targets only', L.filter((x) => x[2].dir < 0 && x[1].impact >= HB.IMP).sort((a, b) => a[2].z - b[2].z));
     const a = L[0] && L[0][2].asOf; if (a) el.append(HB.el('p', 'hb-src', 'Stats through ' + HB.fmtD(a + 'T12:00:00') + '. Rising or falling = OPS .080 or K-BB 5 points different from last year, with 30 PA or 10 IP.'));
   });
   dash.draw('pSpring', (el) => {
-    const card = el.closest('.hb-card'); const ix = HB.byId(); const r = ix && ix.get(String(HB.p().pid || '')); const s = r && HB.season(r); if (card) card.hidden = !s; if (!s) return; el.replaceChildren();
+    const ix = HB.byId(); const r = ix && ix.get(String(HB.p().pid || '')); const s = r && HB.season(r); if (!s) return; el.replaceChildren();
     const t = HB.trend(r); if (t) { const p = HB.el('p', 'hb-tr'); const g = HB.trendTag(r); if (g) p.append(g, document.createTextNode(' ')); p.append(document.createTextNode(t.txt + '.')); el.append(p); }
     const line = (lab, cols) => { const w = HB.el('div', 'hb-line'); w.append(HB.el('div', 'hb-sub', lab)); const c = HB.el('div', 'cells'); cols.forEach(([k, v]) => { if (v === null || v === undefined || v === '') return; const x = HB.el('div', 'cell'); x.append(HB.el('small', '', k), HB.el('b', '', String(v))); c.append(x); }); w.append(c); el.append(w); };
     const h = s.h, p = s.p; if (h) line('Hitting', [['G', h.G], ['PA', h.PA], ['AVG', HB.s3(h.BA)], ['OBP', HB.s3(h.OBP)], ['SLG', HB.s3(h.SLG)], ['HR', h.HR], ['BB', h.BB], ['K', h.SO], ['SB', h.SB]]);
