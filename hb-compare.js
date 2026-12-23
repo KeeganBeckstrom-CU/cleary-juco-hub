@@ -59,7 +59,7 @@
     const get = (k, alt) => T[k] ? T[k] : (n(alt) !== null ? [alt, null] : null);
     const L = [['Fastball', get('FB', r.FB), 'mph'], ['Exit velo, max', get('EV', r.EVmax), 'mph'], ['Exit velo, avg', get('EVa', r.EVavg), 'mph'], ['60-yard', get('s60', r.sixty), 's'], ['Max distance', get('dist', r.dist), 'ft'], ['Infield velo', T.inf, 'mph'], ['Outfield velo', T.of, 'mph'], ['Catcher velo', T.cv, 'mph'], ['Pop time', T.pop, 's'], ['Fastball spin', get('spin', r.spin), 'rpm']].filter((x) => x[1]);
     if (T.ht || T.wt) el.append(HB.el('p', 'hb-body', [T.ht, T.wt ? T.wt + ' lb' : null, T.team ? 'Travel: ' + T.team : null].filter(Boolean).join(' · ')));
-    if (!L.length) { el.append(HB.el('p', 'hb-note', T.src ? 'His PBR profile has no measured numbers.' : 'No measured numbers found. Add them to a note when you see him.')); }
+    if (!L.length) { el.append(HB.el('p', 'hb-note', r.pbr ? 'His PBR profile has no measured numbers.' : 'No measured numbers found. Add them to a note when you see him.')); }
     else { const c = HB.el('div', 'hb-tools'); L.forEach(([k, v, u]) => { const d = HB.el('div', 't'); const b = HB.el('b', '', String(v[0])); b.append(HB.el('i', '', ' ' + u)); d.append(HB.el('small', '', k), b, HB.el('span', '', v[1] ? mdy(v[1]) : '')); c.append(d); }); el.append(c);
       const old = L.some((x) => x[1][1] && x[1][1] < '2025-08-01');
       el.append(HB.el('p', 'hb-src', 'Prep Baseball Report.' + (old ? ' Numbers from before August 2025 are from high school. They’re shown for reference and don’t change his Impact.' : ' Measured since he got to college, so they count in his Impact.'))); }
