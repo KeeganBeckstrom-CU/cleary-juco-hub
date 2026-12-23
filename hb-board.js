@@ -75,12 +75,12 @@
       const b = bm.get(String(r.id)) || {};
       const row = HB.el('button', 'hb-lrow'); row.type = 'button'; row.addEventListener('click', () => HB.open(r.id));
       row.append(HB.el('span', 'rk', String(i + 1)));
-      const who = HB.el('span', 'who'); who.append(HB.logo(r, 34)); const t = HB.el('span', 'tx'); const nb = HB.el('b'); nb.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode(r.name)); t.append(nb, HB.el('small', '', [r.bt, r.juco, (r.xh || r.ig) ? (r.xh ? 'X @' + r.xh : 'IG @' + r.ig) : null].filter(Boolean).join(' · '))); who.append(t); row.append(who);
+      const who = HB.el('span', 'who'); who.append(HB.logo(r, 34)); const t = HB.el('span', 'tx'); const nb = HB.el('b'); nb.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode(r.name)); const tg = HB.trendTag(r); if (tg) nb.append(tg); t.append(nb, HB.el('small', '', [r.bt, r.juco, (r.xh || r.ig) ? (r.xh ? 'X @' + r.xh : 'IG @' + r.ig) : null].filter(Boolean).join(' · '))); who.append(t); row.append(who);
       const meter = (v, lo, hi, cls) => { const w = HB.el('span', 'meter ' + cls); const bar = HB.el('i'); bar.style.width = Math.max(4, Math.min(100, 100 * (v - lo) / (hi - lo))) + '%'; w.append(HB.el('b', '', String(v)), HB.el('span', 'track')); w.lastChild.append(bar); return w; };
       row.append(meter(s.impact, 80, 140, 'imp'), meter(s.get, 0, 100, 'get'));
       row.append(HB.el('span', 'mi', s.miles === null ? '—' : s.miles + (s.from === 'JUCO' ? '*' : '')));
       row.append(HB.el('span', 'stg' + (b.stage ? ' on' : ''), b.stage || '—'));
-      el.append(row);
+      const wrap = HB.el('div', 'hb-lwrap'); wrap.append(row, HB.cmpBtn(r)); el.append(wrap);
     });
     el.append(HB.el('p', 'hb-note', `${d3.format(',')(L.length)} players${L.length > shown.length ? `, showing the top ${shown.length}` : ''}. Sorted by Impact${f.need ? ' plus 5 per open roster spot at his position (up to 3)' : ''}. * = miles to his JUCO (no hometown on file).`));
   });

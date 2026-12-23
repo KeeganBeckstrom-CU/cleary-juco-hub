@@ -106,7 +106,7 @@
   dash.draw('needsTable', (el) => {
     if (!HB.sc() || dash.data('roster').status === 'loading') { HB.loading(el, 'roster'); return; }
     el.replaceChildren(); const nd = HB.needs();
-    const hd = HB.el('div', 'hb-nrow h'); ['Position', 'Plan', 'Returning', 'Pinned', 'Open', 'On pipeline', 'Top priority available'].forEach((x) => hd.append(HB.el('span', '', x))); el.append(hd);
+    const hd = HB.el('div', 'hb-nrow h'); ['Spot', 'Plan', 'Back', 'Pinned', 'Open', 'Pipeline', 'Top priority available'].forEach((x) => hd.append(HB.el('span', '', x))); el.append(hd);
     HB.POS.forEach((p) => {
       const o = nd[p]; const row = HB.el('div', 'hb-nrow' + (o.open > o.pipe ? ' short' : ''));
       row.append(HB.el('b', 'pos', p));

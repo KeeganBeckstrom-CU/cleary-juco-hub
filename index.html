@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#00152f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="hb.css?v=202612221719"><link rel="stylesheet" href="site.css?v=202612221719">
+<link rel="stylesheet" href="hb.css?v=20261222210050"><link rel="stylesheet" href="site.css?v=20261222210050">
 </head>
 <body>
 <main id="lock">
@@ -24,6 +24,8 @@
   </form>
 </main>
 <div class="hb" id="hb" hidden>
+  <a class="hb-skip" href="#today">Skip to the page</a>
+  <div id="sync" role="status" aria-live="polite" hidden></div>
   <header class="hb-top">
     <div class="hb-brand">
       <span data-draw="clearyLogo" data-source="four"></span>
@@ -43,6 +45,7 @@
     <button class="hb-tab" type="button" role="tab" data-tab="board" aria-selected="false">Board</button>
     <button class="hb-tab" type="button" role="tab" data-tab="programs" aria-selected="false">Programs</button>
     <button class="hb-tab" type="button" role="tab" data-tab="fouryears" aria-selected="false">Four-years</button>
+    <button class="hb-tab" type="button" role="tab" data-tab="compare" aria-selected="false">Compare</button>
     <button class="hb-tab" type="button" role="tab" data-tab="trips" aria-selected="false">Trips</button>
     <button class="hb-tab" type="button" role="tab" data-tab="road" aria-selected="false">Road</button>
     <button class="hb-tab" type="button" role="tab" data-tab="roster" aria-selected="false">Roster &amp; Needs</button>
@@ -59,13 +62,14 @@
       <div class="hb-kpi" id="kpi-open"><b class="dash-skeleton" data-draw="kOpen" data-source="hbStats" data-field="open">—</b><small>Open roster spots for 2027-28</small></div>
     </div>
     <div class="hb-cols">
-      <div class="hb-card" id="today-do"><h3>Do now</h3><div data-draw="todayDo" data-source="board contacts players"></div></div>
-      <div class="hb-card" id="today-top"><h3>Top priority, not on the pipeline yet</h3><div data-draw="todayTop" data-source="hb players board"></div></div>
+      <div class="hb-card" id="today-do"><h3>Start here</h3><div data-draw="todayDo" data-source="board contacts players hb roster needs coaches"></div></div>
+      <div class="hb-card" id="today-top"><h3>More top-priority players</h3><div data-draw="todayTop" data-source="hb players board"></div></div>
     </div>
     <div class="hb-cols">
       <div class="hb-card" id="today-needs"><h3>Needs by position</h3><div data-draw="todayNeeds" data-source="roster needs board hb"></div><p class="hb-note">Wide bar = open spots. Thin bar = players on the pipeline. Red = not enough in the pipeline to fill it.</p></div>
       <div class="hb-card" id="today-feed"><h3>Staff activity</h3><div data-draw="todayFeed" data-source="board contacts notes"></div></div>
     </div>
+    <div class="hb-card" id="today-rise" hidden style="margin-bottom:14px"><h3>This spring</h3><div data-draw="todayRise" data-source="season players hb"></div></div>
     <div class="hb-card" id="today-cmt"><h3>Commitment watch</h3><div data-draw="todayCmt" data-source="board players hb"></div></div>
   </section>
 
@@ -100,9 +104,19 @@
   <section class="hb-sec" id="player" hidden>
     <button type="button" class="hb-btn ghost hb-back">← Back</button>
     <div data-draw="pHead" data-source="players hb"></div>
-    <p class="hb-unsaved" hidden>That change wasn’t saved. Only editors of the home base can save shared changes.</p>
-    <div class="hb-cols">
-      <div class="hb-card" id="p-work">
+    <p class="hb-unsaved" hidden>That change wasn’t saved. Check your connection and try again.</p>
+    <div class="hb-player">
+      <div class="hb-main">
+        <div class="hb-card" id="p-why"><h3>Why this Impact</h3><div data-draw="pWhy" data-source="players"></div><p class="hb-note">Starts at 100, the average JUCO transfer who went NAIA. Each bar adds or takes away points. With no velo, exit velo or 60 measured since he got to college, those bars use a typical value.</p></div>
+        <div class="hb-card" id="p-get"><h3>Why this Gettable</h3><div data-draw="pGet" data-source="hb"></div></div>
+        <div class="hb-card" id="p-spring" hidden><h3>This spring</h3><div data-draw="pSpring" data-source="season players"></div></div>
+        <div class="hb-card" id="p-stats"><h3>2025-26 line</h3><div data-draw="pStats" data-source="players"></div></div>
+        <div class="hb-card" id="p-tools"><h3>Measured numbers</h3><div data-draw="pTools" data-source="players"></div></div>
+        <div class="hb-card" id="p-proj"><h3>Projected first two seasons, by level</h3><div data-draw="pProj" data-source="players"></div><p class="hb-note">100 = that level’s league average. The range covers 8 in 10 past players with the same projection.</p></div>
+        <div class="hb-card" id="p-comps"><h3>Players like him, and how they did</h3><div data-draw="pComps" data-source="players four"></div><p class="hb-note">Past JUCO transfers from the nationwide study with the closest lines to his, and their first two four-year seasons.</p></div>
+      </div>
+      <div class="hb-side">
+        <div class="hb-card" id="p-work">
         <h3>Work him</h3>
         <div data-draw="pStage" data-source="board"></div>
         <div class="hb-form">
@@ -121,14 +135,17 @@
           <button type="button" class="hb-btn" id="note-add">Save note</button>
         </div>
         <div class="hb-form">
+          <input class="hb-in" id="mj-what" placeholder="Major (ask him)" aria-label="Major" style="flex:1;min-width:140px">
+          <button type="button" class="hb-btn" id="mj-save">Save major</button>
+        </div>
+        <div class="hb-form">
           <input class="hb-in" id="cmt-school" placeholder="Committed to…" aria-label="Committed to" style="flex:1;min-width:140px">
           <select class="dash-select" id="cmt-lv" aria-label="Level"><option>D1</option><option>D2</option><option>NAIA</option><option>D3</option></select>
           <button type="button" class="hb-btn" id="cmt-save">Mark committed</button>
         </div>
       </div>
-      <div class="hb-card" id="p-log"><h3>Contact log &amp; notes</h3><div data-draw="pLog" data-source="contacts notes"></div></div>
-    </div>
-    <div class="hb-card" id="p-eval" style="margin-bottom:14px">
+        <div class="hb-card" id="p-log"><h3>Contact log &amp; notes</h3><div data-draw="pLog" data-source="contacts notes"></div></div>
+        <div class="hb-card" id="p-eval">
       <h3>In-person evaluation (20–80)</h3>
       <div data-draw="pEval" data-source="evals"></div>
       <div class="hb-evform">
@@ -147,15 +164,15 @@
       <div class="hb-form"><input class="hb-in" id="ev-note" placeholder="What you saw (body, actions, makeup)" aria-label="Evaluation note" style="flex:1;min-width:160px"><button type="button" class="hb-btn red" id="ev-save">Save evaluation</button></div>
       <p class="hb-note">Grade only what you saw. 50 = average at our level, 60 = plus, 70 = plus-plus.</p>
     </div>
-    <div class="hb-cols">
-      <div class="hb-card" id="p-get"><h3>Why this Gettable</h3><div data-draw="pGet" data-source="hb"></div></div>
-      <div class="hb-card" id="p-why"><h3>Why this Impact</h3><div data-draw="pWhy" data-source="players"></div><p class="hb-note">Starts at 100, the average JUCO transfer who went NAIA. Each bar adds or takes away points.</p></div>
+      </div>
     </div>
-    <div class="hb-card" id="p-proj" style="margin-bottom:14px"><h3>Projected first two seasons, by level</h3><div data-draw="pProj" data-source="players"></div><p class="hb-note">100 = that level’s league average. The range covers 8 in 10 past players with the same projection.</p></div>
-    <div class="hb-cols">
-      <div class="hb-card" id="p-stats"><h3>2025-26 line</h3><div data-draw="pStats" data-source="players"></div></div>
-      <div class="hb-card" id="p-comps"><h3>Players like him, and how they did</h3><div data-draw="pComps" data-source="players four"></div><p class="hb-note">Past JUCO transfers from the nationwide study with the closest lines to his, and their first two four-year seasons.</p></div>
-    </div>
+    <button type="button" class="hb-btn red" id="jump-work">Work him</button>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="hb-sec" id="compare" hidden>
+    <p class="hb-lede">Put 2 to 4 players side by side. ★ marks the best number in each row.</p>
+    <div data-draw="compare" data-source="players hb board season"></div>
   </section>
 
   <!-- PROGRAMS -->
@@ -218,16 +235,16 @@
 
   <!-- ROAD -->
   <section class="hb-sec" id="road" hidden>
-    <p class="hb-lede">At the field? Pick the JUCO, see who to watch, and log it in one tap.</p>
+    <p class="hb-lede">At the field? Pick the JUCO, see who to watch, and log it in one tap. It works with no signal: taps are kept on your phone and sent when you’re back online.</p>
     <div class="hb-controls"><select class="dash-select" data-draw="roadPick" data-source="teams" aria-label="JUCO you are at"></select></div>
-    <p class="hb-unsaved" hidden>That wasn’t saved. Only editors can log contacts.</p>
+    <p class="hb-unsaved" hidden>That wasn’t saved. Check your connection and try again.</p>
     <div data-draw="road" data-source="players hb teams coaches"></div>
   </section>
 
   <!-- ROSTER -->
   <section class="hb-sec" id="roster" hidden>
     <p class="hb-lede">Set how many players you want at each spot for 2027-28. Open spots drive the “Open positions only” filter on the Board.</p>
-    <div class="hb-card" id="needs-card" style="margin-bottom:14px"><h3>2027-28 plan</h3><p class="hb-unsaved" hidden>That change wasn’t saved. Only editors can change the plan.</p><div data-draw="needsTable" data-source="roster needs board hb"></div><p class="hb-note">Returning = Cleary’s 2025-26 freshmen and sophomores. Pinned = targets placed on the depth chart from a player page.</p></div>
+    <div class="hb-card" id="needs-card" style="margin-bottom:14px"><h3>2027-28 plan</h3><p class="hb-unsaved" hidden>That change wasn’t saved. Check your connection and try again.</p><div data-draw="needsTable" data-source="roster needs board hb"></div><p class="hb-note">Returning = Cleary’s 2025-26 freshmen and sophomores. Pinned = targets placed on the depth chart from a player page.</p></div>
     <div class="hb-card" id="returners"><h3>Returning players</h3><div data-draw="rosterList" data-source="roster"></div></div>
   </section>
 
@@ -255,31 +272,39 @@
         <div class="hb-def"><dt>K-BB%</dt><dd><p>Strikeout rate minus walk rate for a pitcher. It carries over to the next level better than any other pitching stat.</p></dd></div>
         <div class="hb-def"><dt>Projection by level</dt><dd><p>The Impact model with the destination set to D1, D2, NAIA and D3. Each is on that level’s own scale, so a 95 at D1 is better than a 105 at NAIA.</p></dd></div>
         <div class="hb-def"><dt>Comps</dt><dd><p>Past JUCO players with the closest lines to his, where they went, and how they did there.</p></dd></div>
+        <div class="hb-def"><dt>Measured numbers</dt><dd><p>Fastball, exit velo, 60 and arm numbers from his Prep Baseball Report profile, with the month he was measured. Ones from before August 2025 are from high school, so they’re shown but don’t change Impact.</p></dd></div>
+        <div class="hb-def"><dt>Rising and falling</dt><dd><p>Once spring stats load: his OPS is .080 or more, or his K-BB% 5 points or more, above or below last year, with at least 30 PA or 10 innings.</p></dd></div>
         <div class="hb-def"><dt>Going cold</dt><dd><p>A player on the pipeline with no contact logged in 14 days.</p></dd></div>
       </dl>
     </div>
     <div class="hb-card">
       <h3>Data on file</h3>
       <div data-draw="inventory" data-source="inventory"></div>
-      <p class="hb-src">Sources: school athletics stat pages (Great Lakes JUCO Stats), The Baseball Cube, Prep Baseball Report, four-year rosters, cleary.prestosports.com. Open Sources at the top of the page to see every dataset and download it.</p>
+      <p class="hb-src">Sources: school athletics stat pages (Great Lakes JUCO Stats), The Baseball Cube, Prep Baseball Report, four-year rosters, cleary.prestosports.com. </p>
     </div>
   </section>
+
+  <div id="hb-tray" hidden aria-label="Players picked to compare"></div>
+  <div id="hb-flash" role="status" hidden></div>
+  <div id="hb-sheet" hidden aria-label="More pages"><button type="button" data-go="programs">Programs</button><button type="button" data-go="fouryears">Four-years</button><button type="button" data-go="trips">Trips</button><button type="button" data-go="roster">Roster &amp; Needs</button><button type="button" data-go="research">How it works</button></div>
+  <nav class="hb-bot" aria-label="Main pages"><button type="button" data-go="today" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button><button type="button" data-go="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M9 15h.01M13 10h.01M17 7h.01M16 14h.01"/></svg>Board</button><button type="button" data-go="road"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Road</button><button type="button" data-go="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v14H5zM14 5h5v14h-5z"/></svg>Compare</button><button type="button" data-go="more" aria-expanded="false" aria-controls="hb-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>More</button></nav>
 
   <footer class="hb-foot">Cleary University Baseball · Howell, Michigan</footer>
   <footer class="site-foot"><span>Signed in as <b id="who"></b></span><button id="out" type="button" class="hb-btn ghost">Sign out</button><label class="hb-btn ghost" for="up">Load new data files</label><input id="up" type="file" accept=".json" multiple><span id="upmsg" role="status"></span></footer>
 </div>
 
-<script src="vendor/d3.min.js?v=202612221719"></script>
-<script src="vendor/supabase.js?v=202612221719"></script>
-<script src="aliases.js?v=202612221719"></script>
-<script src="login.js?v=202612221719"></script>
-<script src="runtime.js?v=202612221719"></script>
-<script src="hb-core.js?v=202612221719"></script>
-<script src="hb-today.js?v=202612221719"></script>
-<script src="hb-board.js?v=202612221719"></script>
-<script src="hb-player.js?v=202612221719"></script>
-<script src="hb-more.js?v=202612221719"></script>
-<script src="hb-extra.js?v=202612221719"></script>
-<script src="start.js?v=202612221719"></script>
+<script src="vendor/d3.min.js?v=20261222210050"></script>
+<script src="vendor/supabase.js?v=20261222210050"></script>
+<script src="aliases.js?v=20261222210050"></script>
+<script src="login.js?v=20261222210050"></script>
+<script src="runtime.js?v=20261222210050"></script>
+<script src="hb-core.js?v=20261222210050"></script>
+<script src="hb-today.js?v=20261222210050"></script>
+<script src="hb-board.js?v=20261222210050"></script>
+<script src="hb-compare.js?v=20261222210050"></script>
+<script src="hb-player.js?v=20261222210050"></script>
+<script src="hb-more.js?v=20261222210050"></script>
+<script src="hb-extra.js?v=20261222210050"></script>
+<script src="start.js?v=20261222210050"></script>
 </body>
 </html>

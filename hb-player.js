@@ -16,12 +16,14 @@
     const kk = HB.el('div', 'hb-kick'); kk.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode(' ' + (r.juco || '')));
     mid.append(kk, HB.el('h2', 'hb-pname', r.name));
     if (r.j27) { const mv = r.j27 !== r.juco; const n = HB.el('a', 'hb-j27' + (mv ? ' mv' : ''), mv ? 'Now at ' + r.j27 + ' (2026-27 roster) ↗' : 'Back for 2026-27 ↗'); if (/^https:\/\//.test(r.j27u || '')) { n.href = r.j27u; n.target = '_blank'; n.rel = 'noopener'; } mid.append(n); }
-    const meta = [r.no ? '#' + r.no : null, r.bt ? 'B/T ' + r.bt : null, r.cls, r.home ? 'From ' + r.home : null, s && s.miles !== null ? s.miles + ' mi from Howell' : null, r.hs ? (/\bHS$|High School$/i.test(r.hs) ? r.hs : r.hs + ' HS') : null, r.major ? 'Major: ' + r.major : null].filter(Boolean);
+    const mjr = (HB.board().get(String(r.id)) || {}).major || r.major;
+    const meta = [r.no ? '#' + r.no : null, r.bt ? 'B/T ' + r.bt : null, r.cls, r.home ? 'From ' + r.home : null, s && s.miles !== null ? s.miles + ' mi from Howell' + (s.from === 'high school' ? ' (by his high school)' : '') : null, r.hs ? (/\bHS$|High School$/i.test(r.hs) ? r.hs : r.hs + ' HS') : null, mjr ? 'Major: ' + mjr : null].filter(Boolean);
     mid.append(HB.el('div', 'hb-pmeta', meta.join(' · ')));
     const links = HB.el('div', 'hb-links');
     const lk = (href, txt, cls) => { if (!/^https:\/\//.test(href)) return; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.className = 'hb-lbtn' + (cls ? ' ' + cls : ''); a.textContent = txt; links.append(a); };
     const q = (s) => encodeURIComponent(s);
     const nm = '"' + r.name + '"';
+    links.append(HB.cmpBtn(r, 'hb-lbtn cmp'));
     lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.j27 || r.juco || '') + ' baseball'), 'Google him ↗', 'g');
     if (r.xh) lk('https://x.com/' + q(r.xh), 'X @' + r.xh, 'on'); else lk('https://x.com/search?q=' + q(nm + ' baseball') + '&f=user', 'Find on X ↗');
     if (r.ig) lk('https://instagram.com/' + q(r.ig), 'Instagram @' + r.ig, 'on'); else lk('https://www.google.com/search?q=' + q('site:instagram.com ' + nm + ' baseball'), 'Find on Instagram ↗');
@@ -52,13 +54,13 @@
 
   dash.draw('pGet', (el) => {
     const r = cur(); el.replaceChildren(); if (!r) return; const s = HB.row(r); if (!s) { HB.loading(el, 'hb'); return; }
-    const rows = [['Closeness to Howell', s.gDist, 35, s.miles === null ? 'no location on file' : `${s.miles} mi from Howell (${s.from === 'JUCO' ? 'his JUCO' : 'his hometown'}); zero at ${HB.FAR}+ mi`],
+    const rows = [['Closeness to Howell', s.gDist, 35, s.miles === null ? 'no location on file' : `${s.miles} mi from Howell (${s.from === 'JUCO' ? 'his JUCO' : s.from === 'high school' ? 'his high school' : 'his hometown'}); zero at ${HB.FAR}+ mi`],
       ['Chance he lands below D1', s.gLand, 30, n(r.land) === null ? 'no model estimate, counted as 50%' : `${s.status === 'Committed' ? 0 : r.land}% of past JUCO players with lines like his went D2, NAIA or D3`],
       ['His JUCO’s placement', s.gProg, 25, (s.below === null ? 'no placement history, counted as 50%' : `${s.below}% of his JUCO’s transfers went below D1`) + (s.cuFrom ? ` · Cleary has landed ${s.cuFrom} from here` : '')],
       ['Your relationship', s.gRel, 10, s.contacts ? `${s.contacts} contact${s.contacts === 1 ? '' : 's'} logged` : 'no contacts logged yet']];
     rows.forEach(([lab, v, mx, why]) => { const row = HB.el('div', 'hb-brk'); const l = HB.el('div', 'l'); l.append(HB.el('b', '', lab), HB.el('small', '', why)); const bar = HB.el('div', 'bar'); const i = HB.el('i'); i.style.width = (100 * v / mx) + '%'; bar.append(i); row.append(l, bar, HB.el('span', 'v', `${v} / ${mx}`)); el.append(row); });
     const adj = (lab, v, why, good) => { const row = HB.el('div', 'hb-brk'); const l = HB.el('div', 'l'); l.append(HB.el('b', '', lab), HB.el('small', '', why)); row.append(l, HB.el('span', ''), HB.el('span', 'v ' + (good ? 'up' : 'dn'), (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v))); el.append(row); };
-    adj('Academic fit', s.gAcad || 0, s.acad ? `Major: ${r.major} → ${s.acad}` : 'no major listed', (s.gAcad || 0) > 0);
+    adj('Academic fit', s.gAcad || 0, s.acad ? `Major: ${(HB.board().get(String(r.id)) || {}).major || r.major} → ${s.acad}` : 'no major on file. Ask him, then add it under Work him.', (s.gAcad || 0) > 0);
     adj('Rival pressure', s.gRiv || 0, s.rivals ? `Took 2+ from his JUCO since ${HB.RIVYR}: ${s.rivals}` : 'no Cleary rival has worked his JUCO hard lately', !(s.gRiv < 0));
   });
 
@@ -105,10 +107,8 @@
     else if (n(r.PA) !== null) el.append(line('Hitting', [['PA', r.PA], ['AVG', HB.s3(r.AVG)], ['OBP', HB.s3(r.OBP)], ['SLG', HB.s3(r.SLG)], ['HR', r.HR], ['SB', r.SB], ['K%', r.K], ['BB%', r.BB], ['OPS+ D1', r.OPSd]]));
     if (P) el.append(line('Pitching', [['G', P.G], ['GS', P.GS], ['IP', P.IP], ['ERA', P.ERA], ['WHIP', P.WHIP], ['K', P.SO], ['BB', P.BB], ['K/9', P.K9], ['BB/9', P.BB9], ['BAA', HB.s3(P.BAA)], ['K-BB%', r.KBB]]));
     else if (n(r.IP) !== null) el.append(line('Pitching', [['IP', r.IP], ['ERA', r.ERA], ['K%', r.pK], ['BB%', r.pBB], ['K-BB%', r.KBB]]));
-    const tools = [['Max EV', r.EVmax], ['Max dist', r.dist], ['60-yd', r.sixty], ['FB max', r.FB]].filter((x) => x[1] != null);
-    if (tools.length) el.append(line('PBR tools', tools));
     if (!el.childNodes.length) el.append(HB.el('p', 'hb-note', 'No stats on file.'));
-    el.append(HB.el('p', 'hb-src', r.src === 'PBR board' ? 'Stats: The Baseball Cube team pages (2026). Tools: Prep Baseball Report.' : 'Stats: his school’s 2025-26 stats page (Great Lakes JUCO Stats).'));
+    el.append(HB.el('p', 'hb-src', r.src === 'PBR board' ? 'Stats: The Baseball Cube team pages (2026).' : 'Stats: his school’s 2025-26 stats page (Great Lakes JUCO Stats).'));
   });
 
   dash.draw('pStage', (el) => {
@@ -145,5 +145,9 @@
   }));
   document.querySelectorAll('#nx-save').forEach((b) => b.addEventListener('click', () => { const id = HB.p().pid; const at = val('#nx-date'); if (!id || !at) return; HB.setBoard(id, { next: { at, what: val('#nx-what').slice(0, 80) } }); clear('#nx-what'); }));
   document.querySelectorAll('#note-add').forEach((b) => b.addEventListener('click', async () => { const id = HB.p().pid; const text = val('#note-text'); if (!id || !text) return; b.disabled = true; const ok = await HB.add('data/team/notes', { pid: String(id), text: text.slice(0, 1000), by: await HB.who(), at: new Date().toISOString() }); b.disabled = false; if (ok) clear('#note-text'); }));
+  document.querySelectorAll('#mj-save').forEach((b) => b.addEventListener('click', () => { const id = HB.p().pid; const v = val('#mj-what').slice(0, 60); if (!id || !v) return; HB.setBoard(id, { major: v }); clear('#mj-what'); }));
+  // the floating button steps aside once the work card is on screen
+  if ('IntersectionObserver' in window) { const w = document.getElementById('p-work'), j = document.getElementById('jump-work'); if (w && j) new IntersectionObserver((e) => { j.hidden = e[0].isIntersecting; }).observe(w); }
+  document.querySelectorAll('#jump-work').forEach((b) => b.addEventListener('click', () => { const w = document.getElementById('p-work'); if (w) { w.scrollIntoView({ block: 'start' }); const f = document.getElementById('ct-kind'); if (f) f.focus({ preventScroll: true }); } }));
   document.querySelectorAll('#cmt-save').forEach((b) => b.addEventListener('click', () => { const id = HB.p().pid; const school = val('#cmt-school').slice(0, 60); if (!id || !school) return; HB.setBoard(id, { noCmt: false, cmt: { school, lv: val('#cmt-lv') || 'D1', at: new Date().toISOString() } }); clear('#cmt-school'); }));
 })();

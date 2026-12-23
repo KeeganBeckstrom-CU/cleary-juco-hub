@@ -100,12 +100,14 @@ window.HB = {
   };
 
   // navigation
-  HB.TABS = ['today', 'board', 'programs', 'fouryears', 'trips', 'road', 'roster', 'research'];
+  HB.TABS = ['today', 'board', 'programs', 'fouryears', 'compare', 'trips', 'road', 'roster', 'research'];
   HB.prev = 'board';
   HB.show = (id) => {
     document.querySelectorAll('#hb section.hb-sec').forEach((s) => { s.hidden = s.id !== id; });
     document.querySelectorAll('.hb-tab').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    if (HB.TABS.includes(id)) dash.setLink(id);
+    document.querySelectorAll('.hb-bot [data-go]').forEach((b) => { const k = b.dataset.go; const on = k === id || (k === 'more' && !['today', 'board', 'road', 'compare', 'player'].includes(id)); b.classList.toggle('on', on); if (k !== 'more') { if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
+    const sh = document.getElementById('hb-sheet'); if (sh) sh.hidden = true; document.body.classList.toggle('on-player', id === 'player');
+    if (HB.TABS.includes(id)) dash.setLink(id); if (HB.tray) HB.tray();
   };
   HB.top = () => setTimeout(() => { const s = [...document.querySelectorAll('#hb section.hb-sec')].find((x) => !x.hidden); if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: 'start' }); }, 40);
   HB.open = (id) => { const on = document.querySelector('.hb-tab.on'); if (on) HB.prev = on.dataset.tab; dash.setParams({ pid: String(id) }); HB.show('player'); HB.top(); };
@@ -140,7 +142,7 @@ dash.calc('hb', {
       const cmt = (r.committed === 'Yes' && !b.noCmt) || !!(b.cmt && b.cmt.school);
       const status = cmt ? 'Committed' : (b.ni ? 'Not interested' : 'Available');
       const impact = num(r.fit);
-      let miles = num(r.miles), from = 'hometown';
+      let miles = num(r.miles), from = r.milesBy === 'hs' ? 'high school' : 'hometown';
       if (miles === null) { const ll = pin.get(r.juco); if (ll) { miles = Math.round(mi(H, ll)); from = 'JUCO'; } }
       const t = tm.get(String(r.team)); const p = pg.get(String(r.jid));
       const below = t && num(t.below) !== null ? +t.below : (p && num(p.below) !== null ? +p.below : null);
@@ -151,7 +153,7 @@ dash.calc('hb', {
       const sProg = below === null ? 0.5 : below / 100;
       const sRel = ['Visit', 'Offer'].includes(b.stage) || n >= 2 ? 1 : n === 1 ? 0.6 : (b.stage && b.stage !== 'Identified' ? 0.3 : 0);
       const gLand = Math.round(100 * W.land * sLand), gDist = Math.round(100 * W.dist * sDist), gProg = Math.round(100 * W.prog * sProg), gRel = Math.round(100 * W.rel * sRel);
-      let acad = null, gAcad = 0; const mj = String(r.major || '').replace(/\(\s*planned\s*\)/ig, '').trim();
+      let acad = null, gAcad = 0; const mj = String(b.major || r.major || '').replace(/\(\s*planned\s*\)/ig, '').trim();
       if (mj && !/^(na|n\/a|none|tbd)$/i.test(mj)) { const hit = ACAD.find(([re]) => re.test(mj)); acad = hit ? (hit[2] === 1 ? 'Match: ' : 'Close: ') + hit[1] : 'No Cleary program'; gAcad = hit ? Math.round(4 * hit[2]) : 0; }
       const rv = r.team ? rivBy.get(r.team) : null; const rivals = rv ? [...rv.entries()].filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]) : [];
       const gRiv = -Math.min(6, 2 * rivals.length);
@@ -209,6 +211,9 @@ dash.calc('progs', {
   const HB = window.HB;
   document.querySelectorAll('.hb-tab').forEach((b) => b.addEventListener('click', () => { if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(b.dataset.tab); HB.top(); }));
   document.querySelectorAll('.hb-back').forEach((b) => b.addEventListener('click', () => { dash.setParams({ pid: '' }); HB.show(HB.prev || 'board'); HB.top(); }));
+  // phone bar and its "More" sheet
+  document.querySelectorAll('.hb-bot [data-go], #hb-sheet [data-go]').forEach((b) => b.addEventListener('click', () => { const sh = document.getElementById('hb-sheet'); if (b.dataset.go === 'more') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', sh.hidden ? 'false' : 'true'); if (!sh.hidden) sh.querySelector('button').focus(); return; } if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(b.dataset.go); scrollTo(0, 0); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const sh = document.getElementById('hb-sheet'); if (sh && !sh.hidden) { sh.hidden = true; const m = document.querySelector('.hb-bot [data-go=more]'); if (m) { m.setAttribute('aria-expanded', 'false'); m.focus(); } } } });
   const h = (location.hash || '').replace('#', '');
   if (HB.TABS.includes(h)) HB.show(h);
   // filters held in params

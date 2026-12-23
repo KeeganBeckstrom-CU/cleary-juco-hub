@@ -3,7 +3,7 @@
    Supabase bucket and the staff rows (board, notes, contacts, evals, needs, coaches) from juco_hub_rows. */
 (function () {
   'use strict';
-  const FILES = ['players', 'teams', 'four', 'fourlogos', 'glxfer', 'outcomes', 'programs', 'jucos', 'roster', 'inventory', 'backtest'];
+  const FILES = ['players', 'teams', 'four', 'fourlogos', 'glxfer', 'outcomes', 'programs', 'jucos', 'roster', 'inventory', 'backtest', 'season'];
   const STORES = { board: 'data/team/board', notes: 'data/team/notes', contacts: 'data/team/contacts', evals: 'data/team/evals', needs: 'data/team/needs', coaches: 'data/team/coaches' };
   const DATA = {}, CALCS = {}, DRAWS = {}, LISTEN = [];
   let PARAMS = {}, pending = null, live = false;
@@ -58,15 +58,16 @@
   const apply = (path, id, row) => { const k = collOf(path); if (!k || !DATA[k] || DATA[k].status !== 'ok') return; const L = DATA[k].data.filter((r) => String(r.id) !== String(id)); L.push(Object.assign({}, row, { id: String(id) })); DATA[k] = { status: 'ok', data: L }; schedule(); };
   const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   window.claude = { use: async (what) => what === 'user' ? { name: async () => HUB.name() } : {
-    doc: (p) => ({ set: async (row) => { const i = p.lastIndexOf('/'); const coll = p.slice(0, i), id = p.slice(i + 1); await HUB.put(coll, id, row); apply(coll, id, row); } }),
+    doc: (p) => ({ set: async (row) => { const i = p.lastIndexOf('/'); const coll = p.slice(0, i), id = p.slice(i + 1); const k = collOf(coll); const base = k && DATA[k] && DATA[k].status === 'ok' ? DATA[k].data.find((r) => String(r.id) === String(id)) : null; const saved = await HUB.put(coll, id, row, base); apply(coll, id, saved || row); } }),
     collection: (p) => ({ add: async (row) => { const id = uid(); await HUB.put(p, id, row); apply(p, id, row); } })
   } };
 
   // pick up other coaches' changes without a reload
   const pull = () => { if (!live || document.hidden) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     Object.keys(STORES).forEach((k) => { if (!DATA[k] || DATA[k].status === 'loading') return; HUB.rows(STORES[k]).then((j) => { if (JSON.stringify(j) !== JSON.stringify(DATA[k].data)) { DATA[k] = { status: 'ok', data: j }; schedule(); } }).catch(() => {}); }); };
-  setInterval(pull, 60000); document.addEventListener('visibilitychange', pull);
+  window.HUB_PULL = pull; setInterval(pull, 60000); document.addEventListener('visibilitychange', pull);
 
-  window.HUB_START = () => { live = true; runAll(); };
+  // once the page is up, fetch the rest too, so every page opens with no signal later
+  window.HUB_START = () => { live = true; runAll(); setTimeout(() => { if (live) [...FILES, ...Object.keys(STORES)].forEach(load); }, 4000); };
   window.HUB_STOP = () => { live = false; Object.keys(DATA).forEach((k) => delete DATA[k]); Object.values(CALCS).forEach((c) => { c.keys = null; c.memo = null; }); PARAMS = {}; };
 })();
