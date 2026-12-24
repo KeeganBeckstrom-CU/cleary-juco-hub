@@ -3,7 +3,7 @@
    Supabase bucket and the staff rows (board, notes, contacts, evals, needs, coaches) from juco_hub_rows. */
 (function () {
   'use strict';
-  const FILES = ['players', 'teams', 'four', 'fourlogos', 'glxfer', 'outcomes', 'programs', 'jucos', 'roster', 'inventory', 'backtest', 'season'];
+  const FILES = ['players', 'teams', 'four', 'fourlogos', 'glxfer', 'outcomes', 'programs', 'jucos', 'roster', 'inventory', 'backtest', 'season', 'finds'];
   const STORES = { board: 'data/team/board', notes: 'data/team/notes', contacts: 'data/team/contacts', evals: 'data/team/evals', needs: 'data/team/needs', coaches: 'data/team/coaches' };
   const DATA = {}, CALCS = {}, DRAWS = {}, LISTEN = [];
   let PARAMS = {}, pending = null, live = false;

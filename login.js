@@ -54,8 +54,8 @@
       const c = await cget(id); let ver = null;
       try { ver = (await list()).get(id + '.json'); offline = false; } catch (e) { if (isNet(e)) { offline = true; if (c) { dataAt = Math.max(dataAt, c.at); status(); return c.data; } } if (!c && isNet(e)) throw e; }
       if (c && ver && c.ver === ver) return c.data;
-      if (ver === undefined && id === 'season') return [];
-      try { const b = fail(await sb.storage.from(BUCKET).download(id + '.json')); const t = await b.text(); const j = JSON.parse(t); cput(id, t, ver || ''); return j; } catch (e) { if (id === 'season') return c ? c.data : []; if (c) return c.data; throw e; }
+      const opt = id === 'season' || id === 'finds'; if (ver === undefined && opt) return [];
+      try { const b = fail(await sb.storage.from(BUCKET).download(id + '.json')); const t = await b.text(); const j = JSON.parse(t); cput(id, t, ver || ''); return j; } catch (e) { if (opt) return c ? c.data : []; if (c) return c.data; throw e; }
     },
     rows: async (coll) => {
       let out = [];
@@ -97,7 +97,7 @@
     window.addEventListener('online', async () => { status(); try { await sb.auth.getSession(); } catch (e) { /* retried on the next save */ } LIST = null; flush(); if (window.HUB_PULL) window.HUB_PULL(); });
     window.addEventListener('offline', status); setInterval(flush, 20000);
     // data files: a coach can load new ones (players.json and so on) from the footer
-    $('#up').addEventListener('change', async (e) => { const out = $('#upmsg'); const ok = [], bad = []; for (const f of e.target.files) { if (!/^[a-z]+\.json$/.test(f.name)) { bad.push(f.name + ' (name not recognized)'); continue; } out.textContent = 'Uploading ' + f.name + '…'; const r = await sb.storage.from(BUCKET).upload(f.name, f, { upsert: true, contentType: 'application/json' }); (r.error ? bad : ok).push(r.error ? f.name + ' (' + r.error.message + ')' : f.name); } LIST = null; e.target.value = ''; out.textContent = (ok.length ? 'Loaded ' + ok.join(', ') + '. Reload to see it.' : '') + (bad.length ? ' Not loaded: ' + bad.join(', ') : ''); });
+    $('#up').addEventListener('change', async (e) => { const out = $('#upmsg'); const ok = [], bad = []; for (let f of e.target.files) { if (/^finds[^a-z]*\.json$/i.test(f.name)) { let j = null; try { j = JSON.parse(await f.text()); } catch (x) { j = null; } if (!j || !j.made || !Array.isArray(j.finds) || !Array.isArray(j.batches)) { bad.push(f.name + ' (not a commitment check file)'); continue; } f = new File([JSON.stringify(j)], 'finds.json', { type: 'application/json' }); } if (!/^[a-z]+\.json$/.test(f.name)) { bad.push(f.name + ' (name not recognized)'); continue; } out.textContent = 'Uploading ' + f.name + '…'; const r = await sb.storage.from(BUCKET).upload(f.name, f, { upsert: true, contentType: 'application/json' }); (r.error ? bad : ok).push(r.error ? f.name + ' (' + r.error.message + ')' : f.name); } LIST = null; e.target.value = ''; if (ok.includes('finds.json')) window.dash.refresh('finds'); out.textContent = (ok.length ? 'Loaded ' + ok.join(', ') + (ok.length === 1 && ok[0] === 'finds.json' ? '.' : '. Reload to see it.') : '') + (bad.length ? ' Not loaded: ' + bad.join(', ') : ''); const cn = $('#ck-note'); if (cn) cn.textContent = out.textContent; });
   }
   window.HUB_LOGIN = start;
   if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker && navigator.serviceWorker.register('sw.js').catch(() => {});

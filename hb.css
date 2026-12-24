@@ -285,3 +285,4 @@ body.tray .hb { padding-bottom: 120px; }
 .ck-count { color: var(--ink2); font-size: 14px; font-weight: 600; margin-bottom: 6px; } .ck-msg { min-height: 1.3em; margin: 10px 0 0; color: #ff9db2; } .ck-msg:empty { min-height: 0; margin: 0; } .ck-sum { font-size: 17px; margin: 0 0 6px; }
 @media (max-width: 640px) { #ck-bar .hb-btn, .ck-card .ck-row .hb-btn { flex: 1 1 auto; justify-content: center; } }
 #ck-bar .hb-btn, .ck-row .hb-btn, .ck-form .hb-btn { margin: 0; } #ck-body .hb-card > .hb-btn { margin: 10px 10px 0 0; }
+#ck-body .hb-card + .hb-card { margin-top: 14px; } #ck-bar label.hb-btn, #ck-body label.hb-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
