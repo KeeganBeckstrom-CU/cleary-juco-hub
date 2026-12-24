@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#00152f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="hb.css?v=20261222225500"><link rel="stylesheet" href="site.css?v=20261222225500">
+<link rel="stylesheet" href="hb.css?v=20261224160308"><link rel="stylesheet" href="site.css?v=20261224160308">
 </head>
 <body>
 <main id="lock">
@@ -81,6 +81,7 @@
         <button type="button" data-quad="Long shot">Long shots</button>
         <button type="button" data-quad="Depth">Depth</button>
         <button type="button" data-quad="all">Everyone</button>
+        <button type="button" data-quad="Unrated">Unrated</button>
       </div>
       <select class="dash-select" data-param="role" aria-label="Role"><option value="all">Hitters &amp; pitchers</option><option value="Hitter">Hitters</option><option value="Pitcher">Pitchers</option></select>
       <select class="dash-select" data-param="pos" aria-label="Position"><option value="all">All positions</option><option value="C">C</option><option value="1B">1B</option><option value="IF">IF</option><option value="OF">OF</option><option value="RHP">RHP</option><option value="LHP">LHP</option><option value="P?">P (hand unknown)</option></select>
@@ -244,8 +245,8 @@
   <!-- ROSTER -->
   <section class="hb-sec" id="roster" hidden>
     <p class="hb-lede">Set how many players you want at each spot for 2027-28. Open spots drive the “Open positions only” filter on the Board.</p>
-    <div class="hb-card" id="needs-card" style="margin-bottom:14px"><h3>2027-28 plan</h3><p class="hb-unsaved" hidden>That change wasn’t saved. Check your connection and try again.</p><div data-draw="needsTable" data-source="roster needs board hb"></div><p class="hb-note">Returning = Cleary’s 2025-26 freshmen and sophomores. Pinned = targets placed on the depth chart from a player page.</p></div>
-    <div class="hb-card" id="returners"><h3>Returning players</h3><div data-draw="rosterList" data-source="roster"></div></div>
+    <div class="hb-card" id="needs-card" style="margin-bottom:14px"><h3>2027-28 plan</h3><p class="hb-unsaved" hidden>That change wasn’t saved. Check your connection and try again.</p><div data-draw="needsTable" data-source="roster needs board hb"></div><p class="hb-note">Returning = players on Cleary’s fall 2026 roster with eligibility left after this spring. The plan numbers are starting guesses, so change them to the roster you really want. Pinned = targets placed on the depth chart from a player page.</p></div>
+    <div class="hb-card" id="returners"><h3>Returning players for 2027-28</h3><div data-draw="rosterList" data-source="roster"></div></div>
   </section>
 
   <!-- RESEARCH -->
@@ -293,18 +294,18 @@
   <footer class="site-foot"><span>Signed in as <b id="who"></b></span><button id="out" type="button" class="hb-btn ghost">Sign out</button><label class="hb-btn ghost" for="up">Load new data files</label><input id="up" type="file" accept=".json" multiple><span id="upmsg" role="status"></span></footer>
 </div>
 
-<script src="vendor/d3.min.js?v=20261222225500"></script>
-<script src="vendor/supabase.js?v=20261222225500"></script>
-<script src="aliases.js?v=20261222225500"></script>
-<script src="login.js?v=20261222225500"></script>
-<script src="runtime.js?v=20261222225500"></script>
-<script src="hb-core.js?v=20261222225500"></script>
-<script src="hb-today.js?v=20261222225500"></script>
-<script src="hb-board.js?v=20261222225500"></script>
-<script src="hb-compare.js?v=20261222225500"></script>
-<script src="hb-player.js?v=20261222225500"></script>
-<script src="hb-more.js?v=20261222225500"></script>
-<script src="hb-extra.js?v=20261222225500"></script>
-<script src="start.js?v=20261222225500"></script>
+<script src="vendor/d3.min.js?v=20261224160308"></script>
+<script src="vendor/supabase.js?v=20261224160308"></script>
+<script src="aliases.js?v=20261224160308"></script>
+<script src="login.js?v=20261224160308"></script>
+<script src="runtime.js?v=20261224160308"></script>
+<script src="hb-core.js?v=20261224160308"></script>
+<script src="hb-today.js?v=20261224160308"></script>
+<script src="hb-board.js?v=20261224160308"></script>
+<script src="hb-compare.js?v=20261224160308"></script>
+<script src="hb-player.js?v=20261224160308"></script>
+<script src="hb-more.js?v=20261224160308"></script>
+<script src="hb-extra.js?v=20261224160308"></script>
+<script src="start.js?v=20261224160308"></script>
 </body>
 </html>

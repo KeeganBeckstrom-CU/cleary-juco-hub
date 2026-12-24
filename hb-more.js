@@ -123,6 +123,10 @@
     const d = dash.data('roster'); if (d.status !== 'ok') { HB.loading(el, 'roster'); return; }
     el.replaceChildren(); const by = d3.groups(d.data.filter((r) => r.returning === 'Yes'), (r) => r.posB);
     HB.POS.forEach((p) => { const g = (by.find((x) => x[0] === p) || [p, []])[1]; const c = HB.el('div', 'hb-rpos'); c.append(HB.el('b', '', `${p} · ${g.length}`)); c.append(HB.el('span', '', g.map((r) => r.name + (r.cls ? ' (' + r.cls + ')' : '')).join(', ') || 'None returning')); el.append(c); });
+    const line = (h, L) => { if (!L.length) return; const p = HB.el('p', 'hb-note'); p.append(HB.el('b', '', h + ' '), document.createTextNode(L.join(', ') + '.')); el.append(p); };
+    line('Done after this spring:', d.data.filter((r) => r.returning === 'No').map((r) => r.name));
+    line('Not counted, missing details:', d.data.filter((r) => r.returning === 'Unknown').map((r) => r.name + (r.note ? ' (' + r.note + ')' : '')));
+    line('Please check:', d.data.filter((r) => r.note && r.returning !== 'Unknown').map((r) => `${r.name}, ${r.cls} (${r.note})`));
   });
 
   // ---------- research: data on file ----------

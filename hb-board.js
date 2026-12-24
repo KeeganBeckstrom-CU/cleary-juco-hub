@@ -16,6 +16,20 @@
       return true;
     });
   };
+  // available players with no Impact: too few at-bats or innings last year, or no line on file
+  HB.unrated = () => {
+    const d = dash.data('players'); const sc = HB.sc(); if (d.status !== 'ok' || !sc) return null;
+    const f = HB.p(); const nd = f.need ? HB.needs() : null;
+    return d.data.map((r) => [r, sc.get(String(r.id))]).filter(([r, s]) => {
+      if (!s || s.status !== 'Available' || s.impact !== null) return false;
+      if (f.role !== 'all' && r.role !== f.role && r.role !== 'Two-way') return false;
+      if (f.pos !== 'all' && HB.pb(r) !== f.pos) return false;
+      if (f.dist !== 'any' && (s.miles === null || s.miles > +f.dist)) return false;
+      if (nd) { const o = nd[HB.pb(r)]; if (!o || o.open <= 0) return false; }
+      return true;
+    });
+  };
+  HB.lineOf = (r) => { const b = HB.obj(r.bat) || {}, p = HB.obj(r.pit) || {}; const pa = HB.num(r.PA) ?? HB.num(b.PA), ip = HB.num(r.IP) ?? HB.num(p.IP); return [pa ? pa + ' PA' : null, ip ? ip + ' IP' : null].filter(Boolean).join(', ') || 'no 2026 line'; };
   const fkey = () => { const f = HB.p(); return [f.quad, f.role, f.pos, f.dist, f.need, f.full, f.all].join('|'); };
 
   dash.draw('boardGrid', (el) => {
@@ -59,29 +73,29 @@
   dash.draw('quadCounts', (el) => {
     const L = HB.pool(); el.replaceChildren(); if (!L) return;
     const c = {}; L.forEach(([, s]) => { c[s.quad] = (c[s.quad] || 0) + 1; });
-    el.textContent = ['Top priority', 'Long shot', 'Depth', 'Pass'].map((q) => `${q} ${c[q] || 0}`).join('  ·  ');
+    el.textContent = ['Top priority', 'Long shot', 'Depth', 'Pass'].map((q) => `${q} ${c[q] || 0}`).concat(`Unrated ${(HB.unrated() || []).length}`).join('  ·  ');
   });
 
   dash.draw('boardList', (el) => {
-    const L0 = HB.pool(); if (!L0) { HB.loading(el, 'players'); return; }
+    const un = HB.p().quad === 'Unrated'; const L0 = un ? HB.unrated() : HB.pool(); if (!L0) { HB.loading(el, 'players'); return; }
     if (HB.memo(el, [HB.dd('hb'), HB.dd('players'), HB.dd('board'), HB.dd('contacts'), HB.dd('season'), fkey(), el.clientWidth < 620])) return;
     el.replaceChildren(); const f = HB.p(); const bm = HB.board(); const nd = HB.needs();
     const bonus = (r) => f.need ? 5 * Math.min(3, (nd[HB.pb(r)] || {}).open || 0) : 0;
-    const L = L0.filter(([, s]) => f.quad === 'all' || s.quad === f.quad).sort((a, b) => (b[1].impact + bonus(b[0])) - (a[1].impact + bonus(a[0])) || b[1].get - a[1].get);
-    if (!L.length) { el.append(HB.el('div', 'hb-empty', 'Nobody matches. Try another box on the grid, a wider distance, or turn off "Full seasons only".')); return; }
+    const L = L0.filter(([, s]) => un || f.quad === 'all' || s.quad === f.quad).sort((a, b) => un ? b[1].get - a[1].get || String(a[0].name).localeCompare(String(b[0].name)) : (b[1].impact + bonus(b[0])) - (a[1].impact + bonus(a[0])) || b[1].get - a[1].get);
+    if (!L.length) { el.append(HB.el('div', 'hb-empty', 'Nobody matches. Try another box on the grid, a wider distance, or ' + (un ? 'another position.' : 'turn off "Full seasons only".'))); return; }
     const shown = f.all ? L : L.slice(0, 60);
     const hd = HB.el('div', 'hb-lhead'); ['', 'Player', 'Impact', 'Gettable', 'Miles', 'Stage'].forEach((h) => hd.append(HB.el('span', '', h))); el.append(hd);
     shown.forEach(([r, s], i) => {
       const b = bm.get(String(r.id)) || {};
       const row = HB.el('button', 'hb-lrow'); row.type = 'button'; row.addEventListener('click', () => HB.open(r.id));
       row.append(HB.el('span', 'rk', String(i + 1)));
-      const who = HB.el('span', 'who'); who.append(HB.logo(r, 34)); const t = HB.el('span', 'tx'); const nb = HB.el('b'); nb.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode(r.name)); const tg = HB.trendTag(r); if (tg) nb.append(tg); t.append(nb, HB.el('small', '', [r.bt, r.juco, (r.xh || r.ig) ? (r.xh ? 'X @' + r.xh : 'IG @' + r.ig) : null].filter(Boolean).join(' · '))); who.append(t); row.append(who);
+      const who = HB.el('span', 'who'); who.append(HB.logo(r, 34)); const t = HB.el('span', 'tx'); const nb = HB.el('b'); nb.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode(r.name)); const tg = HB.trendTag(r); if (tg) nb.append(tg); t.append(nb, HB.el('small', '', [un ? HB.lineOf(r) : null, r.bt, r.juco, (r.xh || r.ig) ? (r.xh ? 'X @' + r.xh : 'IG @' + r.ig) : null].filter(Boolean).join(' · '))); who.append(t); row.append(who);
       const meter = (v, lo, hi, cls) => { const w = HB.el('span', 'meter ' + cls); const bar = HB.el('i'); bar.style.width = Math.max(4, Math.min(100, 100 * (v - lo) / (hi - lo))) + '%'; w.append(HB.el('b', '', String(v)), HB.el('span', 'track')); w.lastChild.append(bar); return w; };
-      row.append(meter(s.impact, 80, 140, 'imp'), meter(s.get, 0, 100, 'get'));
+      row.append(un ? HB.el('span', 'meter imp', '—') : meter(s.impact, 80, 140, 'imp'), meter(s.get, 0, 100, 'get'));
       row.append(HB.el('span', 'mi', s.miles === null ? '—' : s.miles + (s.from === 'JUCO' ? '*' : '')));
       row.append(HB.el('span', 'stg' + (b.stage ? ' on' : ''), b.stage || '—'));
       const wrap = HB.el('div', 'hb-lwrap'); wrap.append(row, HB.cmpBtn(r)); el.append(wrap);
     });
-    el.append(HB.el('p', 'hb-note', `${d3.format(',')(L.length)} players${L.length > shown.length ? `, showing the top ${shown.length}` : ''}. Sorted by Impact${f.need ? ' plus 5 per open roster spot at his position (up to 3)' : ''}. * = miles to his JUCO (no hometown on file).`));
+    el.append(HB.el('p', 'hb-note', `${d3.format(',')(L.length)} players${L.length > shown.length ? `, showing the top ${shown.length}` : ''}. ${un ? 'No Impact score yet, usually because he had too few at-bats or innings in 2026 or has no line on file. Sorted by Gettable.' : 'Sorted by Impact'}${un ? '' : f.need ? ' plus 5 per open roster spot at his position (up to 3).' : '.'} * = miles to his JUCO (no hometown on file).`));
   });
 })();
