@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#00152f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="hb.css?v=20261224160308"><link rel="stylesheet" href="site.css?v=20261224160308">
+<link rel="stylesheet" href="hb.css?v=20261224162716"><link rel="stylesheet" href="site.css?v=20261224162716">
 </head>
 <body>
 <main id="lock">
@@ -39,6 +39,8 @@
       <div class="hb-sres" hidden data-draw="searchRes" data-source="players teams four"></div>
     </div>
   </header>
+
+  <div id="ck-bar" role="region" aria-label="Commitment check reminder" hidden></div>
 
   <nav class="hb-nav" role="tablist" aria-label="Sections">
     <button class="hb-tab on" type="button" role="tab" data-tab="today" aria-selected="true">Today</button>
@@ -70,7 +72,13 @@
       <div class="hb-card" id="today-feed"><h3>Staff activity</h3><div data-draw="todayFeed" data-source="board contacts notes"></div></div>
     </div>
     <div class="hb-card" id="today-rise" hidden style="margin-bottom:14px"><h3>This spring</h3><div data-draw="todayRise" data-source="season players hb"></div></div>
-    <div class="hb-card" id="today-cmt"><h3>Commitment watch</h3><div data-draw="todayCmt" data-source="board players hb"></div></div>
+    <div class="hb-card" id="today-cmt"><h3>Commitment watch</h3><div class="ck-row" style="margin:0 0 10px;align-items:center"><button type="button" class="hb-btn" data-startcheck>Check for commitments</button><span class="hb-note" style="margin:0" data-draw="ckLine"></span></div><div data-draw="todayCmt" data-source="board players hb"></div></div>
+  </section>
+
+  <!-- COMMITMENT CHECK -->
+  <section class="hb-sec" id="check" hidden>
+    <p class="hb-lede"><b>Commitment check.</b> Open his page, see if he’s committed, then tap what you found. Stop any time; what you’ve done is saved.</p>
+    <div id="ck-body"></div>
   </section>
 
   <!-- BOARD -->
@@ -294,18 +302,18 @@
   <footer class="site-foot"><span>Signed in as <b id="who"></b></span><button id="out" type="button" class="hb-btn ghost">Sign out</button><label class="hb-btn ghost" for="up">Load new data files</label><input id="up" type="file" accept=".json" multiple><span id="upmsg" role="status"></span></footer>
 </div>
 
-<script src="vendor/d3.min.js?v=20261224160308"></script>
-<script src="vendor/supabase.js?v=20261224160308"></script>
-<script src="aliases.js?v=20261224160308"></script>
-<script src="login.js?v=20261224160308"></script>
-<script src="runtime.js?v=20261224160308"></script>
-<script src="hb-core.js?v=20261224160308"></script>
-<script src="hb-today.js?v=20261224160308"></script>
-<script src="hb-board.js?v=20261224160308"></script>
-<script src="hb-compare.js?v=20261224160308"></script>
-<script src="hb-player.js?v=20261224160308"></script>
-<script src="hb-more.js?v=20261224160308"></script>
-<script src="hb-extra.js?v=20261224160308"></script>
-<script src="start.js?v=20261224160308"></script>
+<script src="vendor/d3.min.js?v=20261224162716"></script>
+<script src="vendor/supabase.js?v=20261224162716"></script>
+<script src="aliases.js?v=20261224162716"></script>
+<script src="login.js?v=20261224162716"></script>
+<script src="runtime.js?v=20261224162716"></script>
+<script src="hb-core.js?v=20261224162716"></script>
+<script src="hb-today.js?v=20261224162716"></script>
+<script src="hb-board.js?v=20261224162716"></script>
+<script src="hb-compare.js?v=20261224162716"></script>
+<script src="hb-player.js?v=20261224162716"></script>
+<script src="hb-more.js?v=20261224162716"></script>
+<script src="hb-extra.js?v=20261224162716"></script><script src="hb-check.js?v=20261224162716"></script>
+<script src="start.js?v=20261224162716"></script>
 </body>
 </html>

@@ -278,3 +278,10 @@ body.tray .hb { padding-bottom: 120px; }
   .hb-cmp th, .hb-cmp td { padding: 10px; min-width: 132px; } .hb-cmp tbody th[scope=row], .hb-cmp thead td { min-width: 104px; max-width: 112px; } .hb-need .v { font-size: 14.5px; }
 }
 @media print { .hb-bot, #hb-tray, #jump-work, #sync { display: none !important; } }
+/* commitment check */
+#ck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid rgba(227, 38, 79, .6); border-radius: 14px; background: rgba(179, 8, 56, .2); }
+#ck-bar .tx { flex: 1 1 220px; min-width: 0; } #ck-bar .tx b, #ck-bar .tx small { display: block; } #ck-bar .tx small { color: var(--ink2); font-size: 14px; }
+.ck-row, .ck-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .ck-form .hb-in { flex: 1 1 180px; min-width: 0; } .ck-link { text-decoration: none; display: inline-flex; align-items: center; }
+.ck-count { color: var(--ink2); font-size: 14px; font-weight: 600; margin-bottom: 6px; } .ck-msg { min-height: 1.3em; margin: 10px 0 0; color: #ff9db2; } .ck-msg:empty { min-height: 0; margin: 0; } .ck-sum { font-size: 17px; margin: 0 0 6px; }
+@media (max-width: 640px) { #ck-bar .hb-btn, .ck-card .ck-row .hb-btn { flex: 1 1 auto; justify-content: center; } }
+#ck-bar .hb-btn, .ck-row .hb-btn, .ck-form .hb-btn { margin: 0; } #ck-body .hb-card > .hb-btn { margin: 10px 10px 0 0; }
