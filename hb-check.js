@@ -13,9 +13,9 @@
     return f.finds.map((x) => { const ids = HB.arr(x.ids).map(String).filter((i) => ix.has(i)); return ids.length && x.school ? Object.assign({}, x, { ids }) : null; }).filter(Boolean)
       .filter((x) => !x.ids.some((i) => { const b = bm.get(i) || {}; return HB.cm(ix.get(i), b) || HB.arr(b.fno).includes(x.school); }));
   };
-  // available Impact 105+ or pipeline players the weekly list doesn't have
+  // available Impact 105+ or pipeline players the weekly list doesn't have (only known once all three groups are in the file)
   const missing = () => {
-    const f = HB.finds(), d = dash.data('players'), sc = HB.sc(); if (!f || f.none || d.status !== 'ok' || !sc) return []; const has = new Set(f.batches.flatMap((b) => HB.arr(b.ids).map(String))), bm = HB.board();
+    const f = HB.finds(), d = dash.data('players'), sc = HB.sc(); if (!f || f.none || f.batches.length < 3 || d.status !== 'ok' || !sc) return []; const has = new Set(f.batches.flatMap((b) => HB.arr(b.ids).map(String))), bm = HB.board();
     return d.data.filter((r) => { const s = sc.get(String(r.id)), b = bm.get(String(r.id)) || {}; return s && s.status === 'Available' && ((b.stage && b.stage !== 'Passed') || (s.impact !== null && s.impact >= HI)) && !has.has(String(r.id)); });
   };
   const btn = (cls, txt, fn) => { const b = HB.el('button', cls, txt); b.type = 'button'; b.addEventListener('click', () => fn(b)); return b; };
@@ -60,7 +60,7 @@
       const a = HB.el('div', 'ck-row'); if (f.none) a.append(loader('Load file')); a.append(btn('hb-btn', 'Back to Today', () => HB.show('today'))); c.append(a); el.append(c);
     }
     if (f.none) return; const ix = HB.byId(), c = HB.el('div', 'hb-card'); c.append(HB.el('h3', '', 'What was checked'));
-    c.append(HB.el('p', 'hb-note', f.batches.map((b) => `${HB.arr(b.ids).length} players on ${HB.fmtD(b.at)}`).join(', ') + '.'));
+    c.append(HB.el('p', 'hb-note', f.batches.map((b) => `${HB.arr(b.ids).length} players on ${HB.fmtD(b.at)}`).join(', ') + '.' + (f.batches.length < 3 ? ' The first full check of everyone comes with the next file.' : '')));
     const nm = (L) => L.map((r) => `${r.name} (${r.juco})`).join(', '); const ms = HB.arr(f.missed).map((i) => ix.get(String(i))).filter(Boolean); if (ms.length) c.append(HB.el('p', 'hb-note', `Couldn’t be checked this week: ${nm(ms)}.`));
     const M = missing(); if (M.length) { c.append(HB.el('p', 'hb-note', `Not on the weekly list yet: ${nm(M.slice(0, 12))}${M.length > 12 ? ` and ${M.length - 12} more` : ''}. Copy them and send them to Claude to add.`)); c.append(btn('hb-btn', 'Copy list', async (b) => { try { await navigator.clipboard.writeText('Add these players to the weekly commitment check:\n' + M.map((r) => [r.id, r.name, r.juco, r.pbr || ''].join(' | ')).join('\n')); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Couldn’t copy'; } })); }
     el.append(c);
