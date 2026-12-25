@@ -1,7 +1,7 @@
 /* Keeps the page itself on the device so it opens at a field with no signal. Player data is kept
    separately by login.js, only after a coach signs in, and is wiped at sign-out. */
-const V = 'jh-shell-20261225121222';
-const SHELL = ['./', 'hb.css?v=20261225121222', 'site.css?v=20261225121222', 'vendor/d3.min.js?v=20261225121222', 'vendor/supabase.js?v=20261225121222', 'aliases.js?v=20261225121222', 'login.js?v=20261225121222', 'runtime.js?v=20261225121222', 'hb-core.js?v=20261225121222', 'hb-today.js?v=20261225121222', 'hb-board.js?v=20261225121222', 'hb-player.js?v=20261225121222', 'hb-compare.js?v=20261225121222', 'hb-more.js?v=20261225121222', 'hb-extra.js?v=20261225121222', 'hb-hub.js?v=20261225121222', 'hb-check.js?v=20261225121222', 'start.js?v=20261225121222', 'img/cu.png', 'icons/icon-192.png', 'manifest.webmanifest'];
+const V = 'jh-shell-20261225125653';
+const SHELL = ['./', 'hb.css?v=20261225125653', 'site.css?v=20261225125653', 'vendor/d3.min.js?v=20261225125653', 'vendor/supabase.js?v=20261225125653', 'aliases.js?v=20261225125653', 'login.js?v=20261225125653', 'runtime.js?v=20261225125653', 'hb-core.js?v=20261225125653', 'hb-today.js?v=20261225125653', 'hb-board.js?v=20261225125653', 'hb-player.js?v=20261225125653', 'hb-compare.js?v=20261225125653', 'hb-more.js?v=20261225125653', 'hb-extra.js?v=20261225125653', 'hb-hub.js?v=20261225125653', 'hb-check.js?v=20261225125653', 'start.js?v=20261225125653', 'img/cu.png', 'icons/icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('jh-shell-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

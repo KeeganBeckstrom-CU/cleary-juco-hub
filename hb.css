@@ -311,3 +311,4 @@ body.tray .hb { padding-bottom: 120px; }
 #hb-sheet:not([hidden]) button { border: 0; } #hb-sheet h4 { margin: 10px 16px 0; font-size: 13.5px; color: var(--ink3); }
 @media (max-width: 720px) { .hb-nav2 { padding-top: 0; } .hb-nav2 .hb-tab { min-height: 46px; } #hb-sheet:not([hidden]) { max-height: 72vh; overflow: auto; grid-template-columns: 1fr 1fr; } #hb-sheet:not([hidden]) button { border: 0; } #hb-sheet h4 { grid-column: 1 / -1; } .hb-find { flex-basis: 100%; max-width: none; } }
 .hb-inv span { min-width: 0; overflow-wrap: anywhere; }
+.hb-onb.cm { background: var(--redhi); color: #fff; } .hb-onb.ck { background: none; border: 1px solid var(--line2); color: var(--ink2); } .hb-nx .hb-ext { padding: 0; }

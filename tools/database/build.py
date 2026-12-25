@@ -58,7 +58,9 @@ for p in P:
             L=any(y[0]=='LHP' for y in m);R=any(y[0]=='RHP' for y in m)
             if L!=R: p['throws']='L' if L else 'R';p['thsrc']='PBR';hands[p['throws']]+=1
 print('hands from PBR',dict(hands))
+CK=json.load(open('/home/claude/db/raw/checks.json')) # hometown fixes and commitment lookups by Baseball Cube id
 for p in P:
+    p['home']=CK['home'].get(p['cube'],p['home']);p['ck']=CK['ck'].get(p['cube'])
     ll=loc(p['home']);p['mi']=mi(ll) if ll else None
     h,q=p.get('h'),p.get('p');lg=LG.get(p['conf']) or LG['*'];s=strength(p['conf'])
     p['iH']=p['iP']=None
