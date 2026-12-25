@@ -56,7 +56,7 @@
     const r = cur(); el.replaceChildren(); if (!r) return; const s = HB.row(r); if (!s) { HB.loading(el, 'hb'); return; }
     const rows = [['Closeness to Howell', s.gDist, 35, s.miles === null ? 'no location on file' : `${s.miles} mi from Howell (${s.from === 'JUCO' ? 'his JUCO' : s.from === 'high school' ? 'his high school' : 'his hometown'}); zero at ${HB.FAR}+ mi`],
       ['Chance he lands below D1', s.gLand, 30, n(r.land) === null ? 'no model estimate, counted as 50%' : `${s.status === 'Committed' ? 0 : r.land}% of past JUCO players with lines like his went D2, NAIA or D3`],
-      ['His JUCO’s placement', s.gProg, 25, (s.below === null ? 'no placement history, counted as 50%' : `${s.below}% of his JUCO’s transfers went below D1`) + (s.cuFrom ? ` · Cleary has landed ${s.cuFrom} from here` : '')],
+      ['His JUCO’s placement', s.gProg, 25, (s.below === null ? 'fewer than 5 transfers on file, counted as 50%' : `${s.below}% of his JUCO’s transfers went below D1`) + (s.cuFrom ? ` · Cleary has landed ${s.cuFrom} from here` : '')],
       ['Your relationship', s.gRel, 10, s.contacts ? `${s.contacts} contact${s.contacts === 1 ? '' : 's'} logged` : 'no contacts logged yet']];
     rows.forEach(([lab, v, mx, why]) => { const row = HB.el('div', 'hb-brk'); const l = HB.el('div', 'l'); l.append(HB.el('b', '', lab), HB.el('small', '', why)); const bar = HB.el('div', 'bar'); const i = HB.el('i'); i.style.width = (100 * v / mx) + '%'; bar.append(i); row.append(l, bar, HB.el('span', 'v', `${v} / ${mx}`)); el.append(row); });
     const adj = (lab, v, why, good) => { const row = HB.el('div', 'hb-brk'); const l = HB.el('div', 'l'); l.append(HB.el('b', '', lab), HB.el('small', '', why)); row.append(l, HB.el('span', ''), HB.el('span', 'v ' + (good ? 'up' : 'dn'), (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v))); el.append(row); };
@@ -67,7 +67,7 @@
   dash.draw('pWhy', (el) => {
     const r = cur(); el.replaceChildren(); if (!r) return;
     const w = HB.obj(r.why) || {}; const sides = [['h', 'Hitting', r.fitH], ['p', 'Pitching', r.fitP]].filter(([k]) => w[k] && (r.role === 'Two-way' || (k === 'h') === (r.role !== 'Pitcher')));
-    if (!sides.length) { el.append(HB.el('p', 'hb-note', 'No Impact yet: he needs a JUCO stat line with enough at-bats or innings.')); return; }
+    if (!sides.length) { el.append(HB.el('p', 'hb-note', r.est && n(r.fit) !== null ? 'He was added from Nationwide, so this Impact is an estimate from his 2025-26 stats alone. It’s usually within a few points of the full score.' : 'No Impact yet: he needs a JUCO stat line with enough at-bats or innings.')); return; }
     const mx = Math.max(8, ...sides.flatMap(([k]) => w[k].map((x) => Math.abs(x[1]))));
     sides.forEach(([k, lab, fit]) => {
       if (sides.length > 1) el.append(HB.el('div', 'hb-sub', `${lab} · ${fit}`));

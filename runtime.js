@@ -3,8 +3,8 @@
    Supabase bucket and the staff rows (board, notes, contacts, evals, needs, coaches) from juco_hub_rows. */
 (function () {
   'use strict';
-  const FILES = ['players', 'teams', 'four', 'fourlogos', 'glxfer', 'outcomes', 'programs', 'jucos', 'roster', 'inventory', 'backtest', 'season', 'finds'];
-  const STORES = { board: 'data/team/board', notes: 'data/team/notes', contacts: 'data/team/contacts', evals: 'data/team/evals', needs: 'data/team/needs', coaches: 'data/team/coaches' };
+  const FILES = ['players', 'teams', 'four', 'fourlogos', 'glxfer', 'outcomes', 'programs', 'jucos', 'roster', 'inventory', 'backtest', 'season', 'finds', 'nation', 'bounce', 'summer', 'games', 'rivals', 'library'];
+  const STORES = { board: 'data/team/board', notes: 'data/team/notes', contacts: 'data/team/contacts', evals: 'data/team/evals', needs: 'data/team/needs', coaches: 'data/team/coaches', added: 'data/team/added' };
   const DATA = {}, CALCS = {}, DRAWS = {}, LISTEN = [];
   let PARAMS = {}, pending = null, live = false;
   const HUB = window.HUB; // set by login.js: file(id), rows(coll), put(coll, id, row), del, name()
@@ -16,10 +16,19 @@
     DATA[id] = { status: 'loading', data: [] };
     const p = STORES[id] ? HUB.rows(STORES[id]) : FILES.includes(id) ? HUB.file(id) : null;
     if (!p) { DATA[id] = { status: 'missing', data: [] }; return; }
-    p.then((j) => { if (j && !Array.isArray(j) && Array.isArray(j.rows)) j = j.rows; DATA[id] = { status: 'ok', data: j }; schedule(); })
+    p.then((j) => { if (!['nation', 'summer', 'games', 'rivals', 'bounce', 'library'].includes(id) && j && !Array.isArray(j) && Array.isArray(j.rows)) j = j.rows; DATA[id] = { status: 'ok', data: j }; schedule(); })
       .catch((e) => { console.error(id, e); DATA[id] = { status: 'error', data: [], message: String(e && e.message || e) }; schedule(); });
   };
+  // players = the board file plus anyone a coach added from Nationwide (their rows live with the staff saves)
+  let mix = null;
+  const players = () => {
+    load('players'); load('added'); const p = DATA.players || { status: 'loading', data: [] }, a = DATA.added;
+    if (p.status !== 'ok' || !a || a.status !== 'ok' || !a.data.some((r) => !r.off)) return p;
+    if (mix && mix.p === p.data && mix.a === a.data) return mix.out;
+    const have = new Set(p.data.map((r) => String(r.id))); mix = { p: p.data, a: a.data, out: { status: 'ok', data: p.data.concat(a.data.filter((r) => !r.off && !have.has(String(r.id)))) } }; return mix.out;
+  };
   const data = (id) => {
+    if (id === 'players') return players();
     const c = CALCS[id];
     if (!c) { load(id); return DATA[id] || { status: 'loading', data: [] }; }
     const ins = c.inputs.map(data);

@@ -1,3 +1,4 @@
 data/
 *.json
 !manifest.webmanifest
+__pycache__/

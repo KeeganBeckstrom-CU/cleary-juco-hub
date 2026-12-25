@@ -54,7 +54,7 @@
       const c = await cget(id); let ver = null;
       try { ver = (await list()).get(id + '.json'); offline = false; } catch (e) { if (isNet(e)) { offline = true; if (c) { dataAt = Math.max(dataAt, c.at); status(); return c.data; } } if (!c && isNet(e)) throw e; }
       if (c && ver && c.ver === ver) return c.data;
-      const opt = id === 'season' || id === 'finds'; if (ver === undefined && opt) return [];
+      const opt = ['season', 'finds', 'nation', 'bounce', 'summer', 'games', 'rivals', 'library'].includes(id); if (ver === undefined && opt) return [];
       try { const b = fail(await sb.storage.from(BUCKET).download(id + '.json')); const t = await b.text(); const j = JSON.parse(t); cput(id, t, ver || ''); return j; } catch (e) { if (opt) return c ? c.data : []; if (c) return c.data; throw e; }
     },
     rows: async (coll) => {

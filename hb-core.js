@@ -100,17 +100,23 @@ window.HB = {
   };
 
   // navigation
-  HB.TABS = ['today', 'board', 'programs', 'fouryears', 'compare', 'trips', 'road', 'roster', 'research'];
+  HB.GROUPS = { today: ['today'], players: ['board', 'nation', 'bounce', 'summer', 'compare'], schools: ['programs', 'fouryears', 'rivals'], road: ['games', 'trips', 'road'], roster: ['roster'], library: ['library', 'research'] };
+  HB.TABS = Object.values(HB.GROUPS).flat();
+  HB.LAST = {}; // the page last used in each group
   HB.prev = 'board';
   HB.show = (id) => {
     document.querySelectorAll('#hb section.hb-sec').forEach((s) => { s.hidden = s.id !== id; });
+    const grp = Object.keys(HB.GROUPS).find((g) => HB.GROUPS[g].includes(id)); if (grp) HB.LAST[grp] = id;
+    document.querySelectorAll('.hb-grp').forEach((b) => { const on = b.dataset.grp === grp; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.hb-nav2').forEach((w) => { w.hidden = w.dataset.sub !== grp || HB.GROUPS[grp].length < 2; });
     document.querySelectorAll('.hb-tab').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    const at = document.querySelector('.hb-nav2:not([hidden]) .hb-tab.on'); if (at) { const w = at.parentNode; w.scrollLeft = at.offsetLeft - w.offsetLeft - 60; }
     document.querySelectorAll('.hb-bot [data-go]').forEach((b) => { const k = b.dataset.go; const on = k === id || (k === 'more' && !['today', 'board', 'road', 'compare', 'player'].includes(id)); b.classList.toggle('on', on); if (k !== 'more') { if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
     const sh = document.getElementById('hb-sheet'); if (sh) sh.hidden = true; document.body.classList.toggle('on-player', id === 'player');
     if (HB.TABS.includes(id)) dash.setLink(id); if (HB.tray) HB.tray();
   };
   HB.top = () => setTimeout(() => { const s = [...document.querySelectorAll('#hb section.hb-sec')].find((x) => !x.hidden); if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: 'start' }); }, 40);
-  HB.open = (id) => { const on = document.querySelector('.hb-tab.on'); if (on) HB.prev = on.dataset.tab; dash.setParams({ pid: String(id) }); HB.show('player'); HB.top(); };
+  HB.open = (id) => { const on = document.querySelector('#hb section.hb-sec:not([hidden])'); if (on && HB.TABS.includes(on.id)) HB.prev = on.id; dash.setParams({ pid: String(id) }); HB.show('player'); HB.top(); };
   HB.openProg = (id) => { dash.setParams({ prog: String(id), pid: '' }); HB.show('programs'); HB.top(); };
   // quick read of a player's two scores
   HB.row = (r) => { const s = HB.sc(); return s ? s.get(String(r.id)) || null : null; };
@@ -145,7 +151,7 @@ dash.calc('hb', {
       let miles = num(r.miles), from = r.milesBy === 'hs' ? 'high school' : 'hometown';
       if (miles === null) { const ll = pin.get(r.juco); if (ll) { miles = Math.round(mi(H, ll)); from = 'JUCO'; } }
       const t = tm.get(String(r.team)); const p = pg.get(String(r.jid));
-      const below = t && num(t.below) !== null ? +t.below : (p && num(p.below) !== null ? +p.below : null);
+      const below = t && num(t.below) !== null ? +t.below : (p && num(p.belowD1) !== null && num(p.total) >= 5 ? +p.belowD1 : null);
       const n = ct.get(String(r.id)) || 0;
       const land = cmt ? 0 : num(r.land);
       const sLand = land === null ? 0.5 : land / 100;
@@ -210,6 +216,7 @@ dash.calc('progs', {
 (function () {
   const HB = window.HB;
   document.querySelectorAll('.hb-tab').forEach((b) => b.addEventListener('click', () => { if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(b.dataset.tab); HB.top(); }));
+  document.querySelectorAll('.hb-grp').forEach((b) => b.addEventListener('click', () => { if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(HB.LAST[b.dataset.grp] || HB.GROUPS[b.dataset.grp][0]); HB.top(); }));
   document.querySelectorAll('.hb-back').forEach((b) => b.addEventListener('click', () => { dash.setParams({ pid: '' }); HB.show(HB.prev || 'board'); HB.top(); }));
   // phone bar and its "More" sheet
   document.querySelectorAll('.hb-bot [data-go], #hb-sheet [data-go]').forEach((b) => b.addEventListener('click', () => { const sh = document.getElementById('hb-sheet'); if (b.dataset.go === 'more') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', sh.hidden ? 'false' : 'true'); if (!sh.hidden) sh.querySelector('button').focus(); return; } if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(b.dataset.go); scrollTo(0, 0); }));
@@ -265,9 +272,11 @@ dash.calc('progs', {
     if (d.status === 'ok') d.data.forEach((r) => { if (String(r.name || '').toLowerCase().includes(q)) hits.push(['p', r]); });
     if (tm) tm.forEach((x) => { if ((x.name + ' ' + (x.short || '')).toLowerCase().includes(q)) hits.push(['t', x]); });
     const fm = HB.four(); if (fm) fm.forEach((x) => { if ((x.name + ' ' + (x.short || '')).toLowerCase().includes(q)) hits.push(['f', x]); });
-    hits.slice(0, 12).forEach(([k, r]) => {
+    if (HB.nationHits && q.length > 2) HB.nationHits(q).slice(0, 6).forEach((r) => hits.splice(Math.min(hits.length, 8), 0, ['n', r]));
+    hits.slice(0, 14).forEach(([k, r]) => {
       const row = HB.el('button', 'hb-srow'); row.type = 'button';
       if (k === 'p') { const s = HB.row(r); row.append(HB.logo(r, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.name), HB.el('small', '', [r.pos || r.role, r.juco].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', s ? s.quad : '')); row.addEventListener('click', () => { HB.clearSearch(); HB.open(r.id); }); }
+      else if (k === 'n') { row.append(HB.logo({ juco: r.j }, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.n), HB.el('small', '', [r.b, r.j].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', 'Nationwide')); row.addEventListener('click', () => { HB.clearSearch(); HB.openNation(r.i); }); }
       else if (k === 't') { row.append(HB.tlogo(r, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.name), HB.el('small', '', 'JUCO program · ' + (r.state || ''))); row.append(x, HB.el('span', 'q', 'JUCO')); row.addEventListener('click', () => { HB.clearSearch(); HB.openProg(r.id); }); }
       else { row.append(HB.tlogo(r, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.name), HB.el('small', '', [r.div, r.conf, r.state].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', 'Four-year')); row.addEventListener('click', () => { HB.clearSearch(); if (HB.openFour) HB.openFour(r.id); }); }
       el.append(row);
