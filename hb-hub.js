@@ -59,7 +59,7 @@
   const nRow = (r, by, ad) => {
     const id = onBoard(r, ad, by), open = st.nopen === r.i, w = el('div', 'hb-nrowx' + (open ? ' open' : '')); w.dataset.i = r.i;
     const head = btn('hb-prow', '', () => { st.nopen = open ? '' : r.i; redraw('nation'); }); head.setAttribute('aria-expanded', open ? 'true' : 'false');
-    const tx = el('div', 'tx'), b = el('b'); b.append(el('span', 'hb-pos', r.b === 'P?' ? 'P' : r.b), document.createTextNode(r.n)); if (id) b.append(el('span', 'hb-onb', 'On the board'));
+    const tx = el('div', 'tx'), b = el('b'); b.append(el('span', 'hb-pos', r.b === 'P?' ? 'P' : r.b === 'UT' && !r.pos ? 'HIT' : r.b), document.createTextNode(r.n)); if (id) b.append(el('span', 'hb-onb', 'On the board'));
     tx.append(b, el('small', '', [r.j + ' (' + r.s + ')', town(r.hm) + (n(r.mi) !== null ? `, ${r.mi.toLocaleString()} mi` : '')].filter((x) => x && x !== '').join(' · ')), el('small', 'ln', r.P && (/HP|P\?/.test(r.b) || !r.H) ? pitTxt(r.P) : r.H ? hitTxt(r.H) : ''));
     const im = impOf(r, by), e = el('span', 'hb-pair'), i = el('span', 'i'); i.append(el('b', '', im === null ? '—' : (r.bd && by.has(String(r.bd)) && n(by.get(String(r.bd)).fit) !== null ? '' : '≈') + im), el('small', '', 'IMP')); e.append(i); head.append(tx, e); w.append(head);
     if (!open) return w;

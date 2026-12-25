@@ -46,8 +46,8 @@ by=collections.defaultdict(list);JP=json.load(open(UP+'pbr-pitchers-2024-25.json
 for nm,c,pos,n in JP['counts']:
     for r in JP['rows'][ix:ix+n]: by[key(r[0])].append((pos,r[4],r[1],r[3],r[5],r[6],r[2]))
     ix+=n
-if os.path.exists(UP+'pbr-names.json'):
-    for n,rs in json.load(open(UP+'pbr-names.json')).items():
+if os.path.exists('/home/claude/db/raw/pbr-names.json'):
+    for n,rs in json.load(open('/home/claude/db/raw/pbr-names.json')).items():
         for r in rs: by[key(r[0])].append((r[4],r[4],r[1],r[3],r[5],r[6],r[2]))
 hands=collections.Counter()
 for p in P:
