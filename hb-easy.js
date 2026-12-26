@@ -14,7 +14,7 @@
   HB.save = async (path, row) => { const m = /^data\/team\/board\/(.+)$/.exec(path); if (m && !(await keepHim(m[1]))) return false; return save0(path, row); };
   HB.add = async (path, row) => { if (row && row.pid && !(await keepHim(row.pid))) return false; return add0(path, row); };
   HB.open = (id) => { if (window.HB_PEEK && !peeking(id)) window.HB_PEEK = null; setTab('over'); open0(id); };
-  HB.show = (id) => { if (id === 'nation') { F.set = 'all'; id = 'find'; } if (id !== 'player' && window.HB_PEEK) { window.HB_PEEK = null; dash.setParams({}); } show0(id); };
+  HB.show = (id) => { if (id === 'nation') { F.set = 'all'; id = 'find'; } if (id !== 'player') { window.HB_PEEK = null; if (HB.p().pid) dash.setParams({ pid: '' }); } show0(id); };
   HB.openNation = (i) => { const r = N.byI(i); if (!r) return; const b = N.onBoard(r); if (b) return HB.open(b); window.HB_PEEK = Object.assign(N.boardRow(r), { peek: 1 }); setTab('over'); open0(r.i); };
 
   // ---------- save to our list ----------
@@ -72,7 +72,7 @@
   };
   const statTxt = (u) => {
     if (u.nat) return u.nat.P && (/HP|P\?/.test(u.pos) || !u.nat.H) ? N.pitTxt(u.nat.P) : u.nat.H ? N.hitTxt(u.nat.H).split(' · ').slice(0, 4).join(' · ') : '';
-    const r = u.r, B = HB.obj(r.bat), P = HB.obj(r.pit); const pit = /HP|P\?/.test(u.pos) && n(r.IP) !== null;
+    const r = u.r, B = HB.obj(r.bat), P = HB.obj(r.pit); const pit = n(r.IP) !== null && (/HP|P\?/.test(u.pos) || n(r.PA) === null || (n(r.fitH) === null && n(r.fitP) !== null));
     if (pit) return [`${r.IP} IP`, n(r.ERA) !== null ? `${(+r.ERA).toFixed(2)} ERA` : null, P && P.SO ? `${P.SO} K, ${P.BB} BB` : null, n(r.KBB) !== null ? `K-BB ${Math.round(r.KBB)}%` : null].filter(Boolean).join(' · ');
     if (n(r.PA) !== null && n(r.AVG) !== null) return `${r.PA} PA · ${HB.s3(r.AVG)}/${HB.s3(r.OBP)}/${HB.s3(r.SLG)}${n(r.HR) !== null ? ` · ${r.HR} HR` : B ? ` · ${B.HR} HR` : ''}`; return 'No 2026 line on file';
   };
