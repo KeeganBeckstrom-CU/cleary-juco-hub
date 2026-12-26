@@ -1,5 +1,5 @@
 from build import *
-S_=json.load(open(UP+'home-base-snapshot.json'));B=collections.defaultdict(list)
+S_=json.load(open('/home/claude/db/raw/snapshot.json'));B=collections.defaultdict(list)
 for r in S_['players']: B[key(r['name'])].append(r)
 def match(p):
     c=[r for r in B.get(key(p['name']),[]) if jt(r['juco'])&jt(p['juco'])]

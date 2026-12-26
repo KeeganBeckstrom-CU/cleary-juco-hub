@@ -166,7 +166,7 @@
   // what the nationwide file knows about him that the board file doesn't
   HB.hid('pNation', (node) => {
     const card = node.closest('.hb-card'), id = String(HB.p().pid || ''), r = id ? N.byI(id) || N.byBoard(id) : null; const L = [];
-    if (r) { const c = r.ck; if (/HP|P\?/.test(r.b) && !r.th) L.push(['Throws', 'Not on file. Check before you call him.']);
+    if (r) { const c = r.ck; if (r.lk) L.push(['Throws', r.lk === 'L' ? 'Probably left. He’s the only pitcher by that name on Prep Baseball, which is right about 8 times in 10 for lefties. Check before you call.' : 'Probably right. He’s the only pitcher by that name on Prep Baseball, which is right about 9 times in 10.']); else if (/HP|P\?/.test(r.b) && !r.th) L.push(['Throws', 'Not on file. Check before you call him.']);
       if (c) { L.push(['Commitment', c.cm ? `${c.cm[0]}, ${HB.fmtD(c.cm[1] + 'T12:00')}` : `None found on ${HB.fmtD(c.d + 'T12:00')}${c.np ? '. He has no Prep Baseball page, so this one is weaker' : ''}. That doesn’t prove he’s available.`, c.cm && c.cm[2]]); if (c.mv) L.push(['Now at', c.mv[0] + ' this year', c.mv[1]]); if (c.pv) L.push(['Before', c.pv + '. Check how many seasons he has left.']); }
       else if (!N.board(id)) L.push(['Commitment', 'Nobody has looked this one up yet. Google him before you call.']); }
     if (card.hidden === !!L.length) card.hidden = !L.length; node.replaceChildren(...L.map(([k, t, u]) => { const p = el('p', 'ez-kv'); p.append(el('span', 'k', k), el('span', '', t)); if (u && /^https:\/\//.test(u)) { const a = el('a', 'hb-ext', 'Source ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; p.append(a); } return p; }));

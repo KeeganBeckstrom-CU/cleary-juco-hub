@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,'/home/claude/db')
 from jl import *
 import csv,datetime,html
 s=open('/home/claude/Juco-Stats/stats.js').read();GLJ=json.loads(s[s.index('{'):s.rindex('}')+1]);SCH=GLJ['schools']
-ABB={'hfc':['Henry Ford'],'jc':['Jackson College'],'mcc':['Macomb'],'mott':['Mott'],'sc':['Schoolcraft'],'sc4':['St. Clair County'],'acc':['Alpena'],'bay':['Bay College'],'delta':['Delta College'],'grcc':['Grand Rapids'],'mmc':['Mid Michigan'],'mcc-j':['Muskegon'],'gocc':['Glen Oaks'],'kvcc':['Kalamazoo Valley'],'kcc':['Kellogg'],'lmc':['Lake Michigan'],'lcc':['Lansing'],'mua':['Marian University Plymouth','Marian Plymouth','Ancilla'],'vu':['Vincennes'],'b-s':['Bryant & Stratton College (OH)','Bryant & Stratton (OH)'],'csc':['Clark State'],'tri-c':['Cuyahoga'],'escc':['Edison State'],'lake':['Lakeland Community','Lakeland CC'],'hock':['Hocking'],'lccc':['Lorain'],'occ':['Owens'],'tscc':['Terra'],'ssc':['South Suburban'],'mchenry':['McHenry'],'kish':['Kishwaukee'],'madison':['Madison'],'bhc':['Black Hawk'],'rvc':['Rock Valley'],'morton':['Morton'],'kankakee':['Kankakee'],'bs-wi':['Bryant & Stratton (WI)','Bryant & Stratton College (WI)','Bryant & Stratton College - Wisconsin'],'svcc':['Sauk'],'psc':['Prairie State'],'highland':['Highland - Illinois','Highland Community College - Illinois','Highland Community College (IL)'],'ecc':['Elgin'],'mvcc':['Moraine Valley'],'matc':['Milwaukee Area'],'ivcc':['Illinois Valley'],'sandburg':['Sandburg'],'clc':['Lake County'],'harper':['Harper'],'jjc':['Joliet'],'oakton':['Oakton'],'cod':['DuPage'],'wcc':['Waubonsee'],'jalc':['Logan'],'swic':['Southwestern Illinois'],'lakeland':['Lake Land'],'wvc':['Wabash Valley'],'frontier':['Frontier'],'ltc':['Lincoln Trail'],'rlc':['Rend Lake'],'kaskaskia':['Kaskaskia'],'sic':['Southeastern Illinois'],'olney':['Olney'],'shawnee':['Shawnee'],'heartland':['Heartland'],'parkland':['Parkland'],'icc':['Illinois Central'],'jwcc':['John Wood'],'dacc':['Danville'],'llcc':['Lincoln Land'],'lc':['Lewis & Clark','Lewis and Clark'],'src':['Spoon River'],'wtc':['Western Technical'],'triton':['Triton']}
+ABB={'hfc':['Henry Ford'],'jc':['Jackson College'],'mcc':['Macomb'],'mott':['Mott'],'sc':['Schoolcraft'],'sc4':['St. Clair County'],'acc':['Alpena'],'bay':['Bay College'],'delta':['Delta College'],'grcc':['Grand Rapids'],'mmc':['Mid Michigan'],'mcc-j':['Muskegon'],'gocc':['Glen Oaks'],'kvcc':['Kalamazoo Valley'],'kcc':['Kellogg'],'lmc':['Lake Michigan'],'lcc':['Lansing'],'mua':['Marian University Plymouth','Marian Plymouth','Ancilla'],'vu':['Vincennes'],'b-s':['Bryant & Stratton College (OH)','Bryant & Stratton (OH)'],'csc':['Clark State'],'tri-c':['Cuyahoga'],'escc':['Edison State'],'lake':['Lakeland Community','Lakeland CC'],'hock':['Hocking'],'lccc':['Lorain'],'occ':['Owens'],'tscc':['Terra'],'ssc':['South Suburban'],'mchenry':['McHenry'],'kish':['Kishwaukee'],'madison':['Madison'],'bhc':['Black Hawk'],'rvc':['Rock Valley'],'morton':['Morton'],'kankakee':['Kankakee'],'bs-wi':['Bryant & Stratton (WI)','Bryant & Stratton College (WI)','Bryant & Stratton College - Wisconsin'],'svcc':['Sauk'],'psc':['Prairie State'],'highland':['Highland - Illinois','Highland Community College - Illinois','Highland Community College (IL)','Highland Community'],'ecc':['Elgin'],'mvcc':['Moraine Valley'],'matc':['Milwaukee Area'],'ivcc':['Illinois Valley'],'sandburg':['Sandburg'],'clc':['Lake County'],'harper':['Harper'],'jjc':['Joliet'],'oakton':['Oakton'],'cod':['DuPage'],'wcc':['Waubonsee'],'jalc':['Logan'],'swic':['Southwestern Illinois'],'lakeland':['Lake Land'],'wvc':['Wabash Valley'],'frontier':['Frontier'],'ltc':['Lincoln Trail'],'rlc':['Rend Lake'],'kaskaskia':['Kaskaskia'],'sic':['Southeastern Illinois'],'olney':['Olney'],'shawnee':['Shawnee'],'heartland':['Heartland'],'parkland':['Parkland'],'icc':['Illinois Central'],'jwcc':['John Wood'],'dacc':['Danville'],'llcc':['Lincoln Land'],'lc':['Lewis & Clark','Lewis and Clark'],'src':['Spoon River'],'wtc':['Western Technical'],'triton':['Triton']}
 def sid(n):
     n=re.sub(r'\s*[~*^#].*$','',n or '').strip();n=re.sub(r'^(at|vs)\s+','',n)
     if re.search(r'\bJV\b',n): return None,n
@@ -19,7 +19,7 @@ for a,aw,hm,full,cl in json.load(open(UP+'sched27-mccaa.json'))['rows']:
     neutral=(hm or '').startswith('vs ');v=re.search(r'(?:[AP]M E[SD]T|TBA)\s*(.*?)\s*(?:Live stats|Details)',full);ven=(v[1] if v else '').lstrip('~ ').replace('Region ','',1).strip()
     t=(m[4] or '').replace(' EST','').replace(' EDT','')
     G.append(dict(d=f'2027-{MON[m[1]]:02d}-{int(m[2]):02d}',t=t,tz='ET',a=sid(aw),h=sid(hm),n=1 if neutral else 0,v=ven[:90],src='MCCAA'))
-for l in open('raw/r24.txt'):
+for l,R_ in [(l,'Region 24') for l in open('raw/r24.txt')]+[(l,l.split('>>')[0]+' site') for l in open('raw/r4.txt')]:
     if '>>' not in l: continue
     T,r=l.strip().split('>>')
     for g in r.split(';'):
@@ -29,7 +29,7 @@ for l in open('raw/r24.txt'):
             continue
         me=sid(T);op=sid(m[4]);t=m[5] or ''
         if t: x=re.match(r'(\d+)(:\d+)?([AP])',t);t=f"{x[1]}{x[2] or ':00'} {x[3]}M"
-        G.append(dict(d=f'2027-{int(m[1]):02d}-{int(m[2]):02d}',t=t,tz='CT',a=me if m[3]=='@' else op,h=op if m[3]=='@' else me,n=0,v='',src='Region 24'))
+        G.append(dict(d=f'2027-{int(m[1]):02d}-{int(m[2]):02d}',t=t,tz='CT',a=me if m[3]=='@' else op,h=op if m[3]=='@' else me,n=0,v='',src=R_))
 tx=json.load(open(UP+'s27_tri-c.json'))['tx'].split('\n');i=0;tc=0
 M3={m[:3]:i for m,i in MON.items()}
 while i<len(tx):
@@ -51,7 +51,7 @@ for k,by in U.items():
     best=max(by.values(),key=len)
     games+=best
 print('listed',len(G),'games',len(games),'with a Great Lakes JUCO',sum(1 for g in games if g['a'][0] or g['h'][0]))
-cov=collections.Counter(x for g in games for x in{g['a'][0],g['h'][0]} if x);full=set('hfc jc mcc mott sc sc4 acc bay delta grcc mmc mcc-j gocc kvcc kcc lmc lcc mua tri-c jalc swic lakeland wvc frontier ltc rlc kaskaskia sic olney shawnee heartland parkland icc jwcc dacc llcc lc src vu'.split())
+cov=collections.Counter(x for g in games for x in{g['a'][0],g['h'][0]} if x);full=set('hfc jc mcc mott sc sc4 acc bay delta grcc mmc mcc-j gocc kvcc kcc lmc lcc mua tri-c jalc swic lakeland wvc frontier ltc rlc kaskaskia sic olney shawnee heartland parkland icc jwcc dacc llcc lc src vu rvc madison'.split())
 print('no games for',[x for x in full if not cov[x]],'all covered',len(full))
 games.sort(key=lambda g:(g['d'],mins(g['t'],g['tz']) or 0))
 # ---- rivals: NAIA teams near Cleary, who leaves after 2027

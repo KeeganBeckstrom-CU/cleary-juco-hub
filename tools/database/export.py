@@ -26,6 +26,7 @@ for p in P:
     if not(uh or uq): continue
     b=match(p);o=dict(i='c'+p['cube'],n=p['name'],j=p['juco'],s=p['jst'],c=p['conf'],y=p['cls'],t=p['tid'],b=pb(p),pos=p['pos'],ht=p['ht'],wt=p['wt'] if p['wt']!='0' else '',hm=p['home'],mi=p['mi'],ba=p['bats'],th=p['throws'],hs=p.get('hs'),pbr=p.get('pbr'),bd=b and b['id'],im=p['imp'])
     if p.get('thsrc'): o['ts']=1
+    if p.get('lk') and not p['throws']: o['lk']=p['lk']
     if p.get('ck'): o['ck']=p['ck']
     if uh: o['H']=[int(h['pa']),r1(h['avg'],3),r1(h['obp'],3),r1(h['slg'],3),int(h['hr'] or 0),int(h['sb'] or 0),r1(h['k']),r1(h['bbp']),round(h['opsd'])]
     if uq: o['P']=[r1(q['ip']),r1(q['era'],2),int(q['so'] or 0),int(q['bb'] or 0),r1(q['pk']),r1(q['pbb']),r1(q['kbb'])]

@@ -58,6 +58,14 @@ for p in P:
             L=any(y[0]=='LHP' for y in m);R=any(y[0]=='RHP' for y in m)
             if L!=R: p['throws']='L' if L else 'R';p['thsrc']='PBR';hands[p['throws']]+=1
 print('hands from PBR',dict(hands))
+# second Prep Baseball name search (Dec 25): 'ok' = the profile names his JUCO (right 99% of the time on known hands);
+# 'likely' = the only pitcher by that name there (92% overall, 83% when it says lefty), so it is shown as a hint and never as his position
+H2=json.load(open('/home/claude/db/raw/hands2.json'))
+for p in P:
+    if p.get('p') and not p['throws']:
+        if p['cube'] in H2['ok']: p['throws'],p['pbr']=H2['ok'][p['cube']];p['thsrc']='PBR'
+        elif p['cube'] in H2['likely']: p['lk']=H2['likely'][p['cube']]
+print('still no hand, freshmen or not',sum(1 for p in P if p.get('p') and not p['throws']))
 CK=json.load(open('/home/claude/db/raw/checks.json')) # hometown fixes and commitment lookups by Baseball Cube id
 for p in P:
     p['home']=CK['home'].get(p['cube'],p['home']);p['ck']=CK['ck'].get(p['cube'])

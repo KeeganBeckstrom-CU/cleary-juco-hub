@@ -101,7 +101,7 @@
     const box = el('div', 'hb-card'); box.append(el('h3', '', L.length ? `${L.length} matchup${L.length === 1 ? '' : 's'}` : 'No games match')); let last = '';
     L.slice(0, st.gamesN).forEach((g) => { if (g.d !== last) { last = g.d; box.append(el('div', 'hb-gday', day(g.d))); } box.append(gRow(g)); });
     if (!L.length) box.append(el('p', 'hb-note', 'Try a longer time or a bigger distance. The first games are in late January and February, mostly down south.')); if (L.length > st.gamesN) box.append(more('games', st.gamesN, L.length));
-    box.append(el('p', 'hb-src', `Full schedules on file for ${(d.full || []).length} JUCOs: all of Michigan’s conference, Region 24, and Tri-C. Other Ohio, Illinois and Wisconsin schools show up only when they play one of those. Read Dec 25, 2026. Games move, so check the school’s page before you drive.`)); body.replaceChildren(box);
+    box.append(el('p', 'hb-src', `Full schedules on file for ${(d.full || []).length} JUCOs: all of Michigan’s conference, Region 24, Tri-C, Rock Valley and Madison. Other Ohio, Illinois and Wisconsin schools show up only when they play one of those. Read Dec 25, 2026. Games move, so check the school’s page before you drive.`)); body.replaceChildren(box);
   });
   HB.hid('progGames', (node) => {
     const id = HB.p().prog, card = node.closest('.hb-card'); if (!id) return; const L0 = games(); if (!L0) return; const L = L0.filter((g) => (g.a === id || g.h === id) && g.d >= today()); if (card.hidden === !!L.length) card.hidden = !L.length; const show = HB._pg === id ? L.length : 8;
