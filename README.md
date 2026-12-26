@@ -40,3 +40,5 @@ It's the one place the numbers come from. The database and the source files stay
     python3 tools/weekly_stats.py build pages.json stats.js season.json 2027-02-22 [last_season.json]
 
 `stats.js` is the public file from the Juco-Stats site. Load `season.json` with "Load new data files" in the footer. Never commit data files here.
+
+`hb-easy.js` holds Find players, Our list, the quick log sheet and the player action bar. Staff stages are still saved under their original names; `HB.SAY` in `hb-core.js` is what coaches see.

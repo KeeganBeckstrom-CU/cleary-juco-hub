@@ -8,8 +8,10 @@ window.HB = {
   COLD: 14,   // days without contact before a pipeline player is going cold
   HOW: [42.6073, -83.9294], // Cleary University, Howell MI
   STAGES: ['Identified', 'Seen', 'Contacted', 'Visit', 'Offer', 'Committed', 'Passed'],
+  // how a stage reads on screen (the saved values stay the same)
+  SAY: { Identified: 'On our list', Seen: 'Seen him', Contacted: 'Talking', Visit: 'Visit', Offer: 'Offer', Committed: 'Committed to us', Passed: 'Passed' },
   POS: ['C', '1B', 'IF', 'OF', 'RHP', 'LHP'],
-  PLAN: { C: 4, '1B': 2, IF: 7, OF: 7, RHP: 15, LHP: 6 },
+  PLAN: { C: 4, '1B': 3, IF: 8, OF: 8, RHP: 15, LHP: 6 },
   KINDS: ['Call', 'Text', 'Email', 'DM', 'Visit', 'Saw him play', 'Talked to his coach'],
   QUAD: { 'Top priority': '#e3264f', 'Long shot': '#8fb4ea', 'Depth': '#c9d3e2', 'Pass': '#4a6286', 'Off': '#2c4469' },
   DEF: { pid: '', quad: 'Top priority', role: 'all', pos: 'all', dist: 'any', need: false, full: true, all: false, prog: '', ptier: 'all', trip: '', tripr: '60', k: '', flv: 'NAIA', fst2: 'all', fsch: '', road: '' }
@@ -100,10 +102,10 @@ window.HB = {
   };
 
   // navigation
-  HB.GROUPS = { today: ['today'], players: ['board', 'nation', 'bounce', 'summer', 'compare'], schools: ['programs', 'fouryears', 'rivals'], road: ['games', 'trips', 'road'], roster: ['roster'], library: ['library', 'research'] };
+  HB.GROUPS = { today: ['today'], players: ['find', 'board', 'compare', 'bounce', 'summer'], mylist: ['list'], schools: ['programs', 'fouryears', 'rivals'], road: ['games', 'road', 'trips'], roster: ['roster'], library: ['library', 'research'] };
   HB.TABS = Object.values(HB.GROUPS).flat();
   HB.LAST = {}; // the page last used in each group
-  HB.prev = 'board';
+  HB.prev = 'find';
   HB.show = (id) => {
     document.querySelectorAll('#hb section.hb-sec').forEach((s) => { s.hidden = s.id !== id; });
     const grp = Object.keys(HB.GROUPS).find((g) => HB.GROUPS[g].includes(id)); if (grp) HB.LAST[grp] = id;
@@ -111,8 +113,8 @@ window.HB = {
     document.querySelectorAll('.hb-nav2').forEach((w) => { w.hidden = w.dataset.sub !== grp || HB.GROUPS[grp].length < 2; });
     document.querySelectorAll('.hb-tab').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     const at = document.querySelector('.hb-nav2:not([hidden]) .hb-tab.on'); if (at) { const w = at.parentNode; w.scrollLeft = at.offsetLeft - w.offsetLeft - 60; }
-    document.querySelectorAll('.hb-bot [data-go]').forEach((b) => { const k = b.dataset.go; const on = k === id || (k === 'more' && !['today', 'board', 'road', 'compare', 'player'].includes(id)); b.classList.toggle('on', on); if (k !== 'more') { if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
-    const sh = document.getElementById('hb-sheet'); if (sh) sh.hidden = true; document.body.classList.toggle('on-player', id === 'player');
+    document.querySelectorAll('.hb-bot [data-go]').forEach((b) => { const k = b.dataset.go; const on = k === id || (k === 'more' && !['today', 'find', 'list', 'games', 'player'].includes(id)); b.classList.toggle('on', on); if (k !== 'more') { if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
+    const sh = document.getElementById('hb-sheet'); if (sh) sh.hidden = true; document.body.classList.toggle('on-player', id === 'player'); document.body.classList.toggle('on-find', id === 'find');
     if (HB.TABS.includes(id)) dash.setLink(id); if (HB.tray) HB.tray();
   };
   HB.top = () => setTimeout(() => { const s = [...document.querySelectorAll('#hb section.hb-sec')].find((x) => !x.hidden); if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: 'start' }); }, 40);
@@ -174,7 +176,7 @@ dash.calc('hbStats', {
   description: 'Top priority = available, full-sample players with Impact 105+ and Gettable 55+. Pipeline = players the staff has given a stage other than Committed or Passed. Going cold = pipeline players with 14+ days since their last logged contact or stage move, whichever is newer. Open spots = roster plan minus returners minus players pinned to the depth chart.',
   inputs: ['hb', 'board', 'contacts', 'roster', 'needs'],
   fn: (hb, board, contacts, roster, needs) => {
-    const PLAN = { C: 4, '1B': 2, IF: 7, OF: 7, RHP: 15, LHP: 6 };
+    const PLAN = { C: 4, '1B': 3, IF: 8, OF: 8, RHP: 15, LHP: 6 };
     const top = (hb || []).filter((r) => r.quad === 'Top priority' && r.full).length;
     const last = new Map(); (contacts || []).forEach((c) => { const k = String(c.pid); if (!last.has(k) || String(c.at) > last.get(k)) last.set(k, String(c.at)); });
     const live = (board || []).filter((b) => b.stage && !['Committed', 'Passed'].includes(b.stage) && !b.ni);
@@ -217,7 +219,7 @@ dash.calc('progs', {
   const HB = window.HB;
   document.querySelectorAll('.hb-tab').forEach((b) => b.addEventListener('click', () => { if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(b.dataset.tab); HB.top(); }));
   document.querySelectorAll('.hb-grp').forEach((b) => b.addEventListener('click', () => { if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(HB.LAST[b.dataset.grp] || HB.GROUPS[b.dataset.grp][0]); HB.top(); }));
-  document.querySelectorAll('.hb-back').forEach((b) => b.addEventListener('click', () => { dash.setParams({ pid: '' }); HB.show(HB.prev || 'board'); HB.top(); }));
+  document.querySelectorAll('.hb-back').forEach((b) => b.addEventListener('click', () => { dash.setParams({ pid: '' }); HB.show(HB.prev || 'find'); HB.top(); }));
   // phone bar and its "More" sheet
   document.querySelectorAll('.hb-bot [data-go], #hb-sheet [data-go]').forEach((b) => b.addEventListener('click', () => { const sh = document.getElementById('hb-sheet'); if (b.dataset.go === 'more') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', sh.hidden ? 'false' : 'true'); if (!sh.hidden) sh.querySelector('button').focus(); return; } if (HB.p().pid) dash.setParams({ pid: '' }); HB.show(b.dataset.go); scrollTo(0, 0); }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const sh = document.getElementById('hb-sheet'); if (sh && !sh.hidden) { sh.hidden = true; const m = document.querySelector('.hb-bot [data-go=more]'); if (m) { m.setAttribute('aria-expanded', 'false'); m.focus(); } } } });
@@ -276,7 +278,7 @@ dash.calc('progs', {
     hits.slice(0, 14).forEach(([k, r]) => {
       const row = HB.el('button', 'hb-srow'); row.type = 'button';
       if (k === 'p') { const s = HB.row(r); row.append(HB.logo(r, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.name), HB.el('small', '', [r.pos || r.role, r.juco].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', s ? s.quad : '')); row.addEventListener('click', () => { HB.clearSearch(); HB.open(r.id); }); }
-      else if (k === 'n') { row.append(HB.logo({ juco: r.j }, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.n), HB.el('small', '', [r.b, r.j].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', 'Nationwide')); row.addEventListener('click', () => { HB.clearSearch(); HB.openNation(r.i); }); }
+      else if (k === 'n') { row.append(HB.logo({ juco: r.j }, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.n), HB.el('small', '', [r.b, r.j].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', 'JUCO player')); row.addEventListener('click', () => { HB.clearSearch(); HB.openNation(r.i); }); }
       else if (k === 't') { row.append(HB.tlogo(r, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.name), HB.el('small', '', 'JUCO program · ' + (r.state || ''))); row.append(x, HB.el('span', 'q', 'JUCO')); row.addEventListener('click', () => { HB.clearSearch(); HB.openProg(r.id); }); }
       else { row.append(HB.tlogo(r, 26)); const x = HB.el('div'); x.append(HB.el('b', '', r.name), HB.el('small', '', [r.div, r.conf, r.state].filter(Boolean).join(' · '))); row.append(x, HB.el('span', 'q', 'Four-year')); row.addEventListener('click', () => { HB.clearSearch(); if (HB.openFour) HB.openFour(r.id); }); }
       el.append(row);

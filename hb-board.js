@@ -84,7 +84,7 @@
     const L = L0.filter(([, s]) => un || f.quad === 'all' || s.quad === f.quad).sort((a, b) => un ? b[1].get - a[1].get || String(a[0].name).localeCompare(String(b[0].name)) : (b[1].impact + bonus(b[0])) - (a[1].impact + bonus(a[0])) || b[1].get - a[1].get);
     if (!L.length) { el.append(HB.el('div', 'hb-empty', 'Nobody matches. Try another box on the grid, a wider distance, or ' + (un ? 'another position.' : 'turn off "Full seasons only".'))); return; }
     const shown = f.all ? L : L.slice(0, 60);
-    const hd = HB.el('div', 'hb-lhead'); ['', 'Player', 'Impact', 'Gettable', 'Miles', 'Stage'].forEach((h) => hd.append(HB.el('span', '', h))); el.append(hd);
+    const hd = HB.el('div', 'hb-lhead'); ['', 'Player', 'Impact', 'Gettable', 'Miles', 'Where he stands'].forEach((h) => hd.append(HB.el('span', '', h))); el.append(hd);
     shown.forEach(([r, s], i) => {
       const b = bm.get(String(r.id)) || {};
       const row = HB.el('button', 'hb-lrow'); row.type = 'button'; row.addEventListener('click', () => HB.open(r.id));
@@ -93,7 +93,7 @@
       const meter = (v, lo, hi, cls) => { const w = HB.el('span', 'meter ' + cls); const bar = HB.el('i'); bar.style.width = Math.max(4, Math.min(100, 100 * (v - lo) / (hi - lo))) + '%'; w.append(HB.el('b', '', String(v)), HB.el('span', 'track')); w.lastChild.append(bar); return w; };
       row.append(un ? HB.el('span', 'meter imp', '—') : meter(s.impact, 80, 140, 'imp'), meter(s.get, 0, 100, 'get'));
       row.append(HB.el('span', 'mi', s.miles === null ? '—' : s.miles + (s.from === 'JUCO' ? '*' : '')));
-      row.append(HB.el('span', 'stg' + (b.stage ? ' on' : ''), b.stage || '—'));
+      row.append(HB.el('span', 'stg' + (b.stage ? ' on' : ''), b.stage ? HB.SAY[b.stage] || b.stage : '—'));
       const wrap = HB.el('div', 'hb-lwrap'); wrap.append(row, HB.cmpBtn(r)); el.append(wrap);
     });
     el.append(HB.el('p', 'hb-note', `${d3.format(',')(L.length)} players${L.length > shown.length ? `, showing the top ${shown.length}` : ''}. ${un ? 'No Impact score yet, usually because he had too few at-bats or innings in 2026 or has no line on file. Sorted by Gettable.' : 'Sorted by Impact'}${un ? '' : f.need ? ' plus 5 per open roster spot at his position (up to 3).' : '.'} * = miles to his JUCO (no hometown on file).`));

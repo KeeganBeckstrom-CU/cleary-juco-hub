@@ -78,7 +78,7 @@
     el.replaceChildren(); const id = HB.p().pid; if (!id) return;
     const d = dash.data('evals'); if (d.status !== 'ok') { el.append(HB.el('p', 'hb-note', d.status === 'loading' ? 'Loading…' : 'Evaluations didn’t load.')); return; }
     const L = d.data.filter((e) => String(e.pid) === String(id)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    if (!L.length) { el.append(HB.el('p', 'hb-note', 'No in-person evaluations yet. Grade him below after you see him.')); return; }
+    if (!L.length) { el.append(HB.el('p', 'hb-note', 'No in-person evaluations yet. Grade him here after you see him.')); return; }
     const avg = HB.el('div', 'hb-evavg');
     EV.forEach(([k, lab]) => { const v = L.map((e) => n(e[k])).filter((x) => x !== null); if (!v.length) return; const m = Math.round(d3.mean(v) / 5) * 5; const c = HB.el('div', 'c' + (k === 'ovr' ? ' ovr' : '')); c.append(HB.el('small', '', lab), HB.el('b', '', String(m))); if (v.length > 1) c.append(HB.el('span', '', v.length + ' looks')); avg.append(c); });
     el.append(avg);
@@ -125,8 +125,8 @@
       const nb = HB.el('div', 'tx'); const b = HB.el('b'); b.append(HB.el('span', 'hb-pos', r.pos || r.role || '—'), document.createTextNode((r.no ? '#' + r.no + ' ' : '') + r.name)); nb.append(b, HB.el('small', '', [r.bt, r.cls, s.quad].filter(Boolean).join(' · '))); top.append(nb, HB.pair(s)); c.append(top);
       const acts = HB.el('div', 'acts');
       [['Saw him play', 'Saw him play'], ['Talked to coach', 'Talked to his coach'], ['Talked to him', 'Call']].forEach(([lab, kind]) => { const btn = HB.el('button', 'hb-chip sm', lab); btn.type = 'button'; const dk = r.id + '|' + kind; if (HB._road.has(dk)) { btn.disabled = true; btn.textContent = lab + ' ✓'; } btn.addEventListener('click', async () => { if (btn.disabled) return; btn.disabled = true; HB._road.add(dk); const ok = await HB.add('data/team/contacts', { pid: String(r.id), kind, note: 'Logged on the road at ' + (t ? t.name : ''), at: new Date().toISOString(), by: await HB.who() }); btn.textContent = ok ? lab + ' ✓' : 'Not saved, tap to retry'; if (!ok) { HB._road.delete(dk); btn.disabled = false; } }); acts.append(btn); });
-      const ev = HB.el('button', 'hb-chip sm on', 'Grade him'); ev.type = 'button'; ev.addEventListener('click', () => { HB.open(r.id); setTimeout(() => document.querySelectorAll('#p-eval').forEach((x) => x.scrollIntoView({ block: 'start' })), 150); }); acts.append(ev);
-      c.append(acts); el.append(c);
+      const ev = HB.el('button', 'hb-chip sm on', 'Grade him'); ev.type = 'button'; ev.addEventListener('click', () => { HB.open(r.id); HB.pTab('work'); setTimeout(() => document.querySelectorAll('#p-eval').forEach((x) => x.scrollIntoView({ block: 'start' })), 150); }); acts.append(ev);
+      acts.append(HB.star(String(r.id), 'sm')); c.append(acts); el.append(c);
     });
   });
 

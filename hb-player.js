@@ -23,12 +23,12 @@
     const lk = (href, txt, cls) => { if (!/^https:\/\//.test(href)) return; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.className = 'hb-lbtn' + (cls ? ' ' + cls : ''); a.textContent = txt; links.append(a); };
     const q = (s) => encodeURIComponent(s);
     const nm = '"' + r.name + '"';
-    links.append(HB.cmpBtn(r, 'hb-lbtn cmp'));
-    lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.j27 || r.juco || '') + ' baseball'), 'Google him ↗', 'g');
-    if (r.xh) lk('https://x.com/' + q(r.xh), 'X @' + r.xh, 'on'); else lk('https://x.com/search?q=' + q(nm + ' baseball') + '&f=user', 'Find on X ↗');
-    if (r.ig) lk('https://instagram.com/' + q(r.ig), 'Instagram @' + r.ig, 'on'); else lk('https://www.google.com/search?q=' + q('site:instagram.com ' + nm + ' baseball'), 'Find on Instagram ↗');
+    if (!r.peek) links.append(HB.cmpBtn(r, 'hb-lbtn cmp'));
+    lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.j27 || r.juco || '') + ' baseball'), 'Google ↗', 'g');
+    if (r.xh) lk('https://x.com/' + q(r.xh), 'X @' + r.xh, 'on'); else lk('https://x.com/search?q=' + q(nm + ' baseball') + '&f=user', 'X ↗');
+    if (r.ig) lk('https://instagram.com/' + q(r.ig), 'Instagram @' + r.ig, 'on'); else lk('https://www.google.com/search?q=' + q('site:instagram.com ' + nm + ' baseball'), 'Instagram ↗');
     lk('https://www.google.com/search?q=' + q(nm + ' ' + (r.juco || '') + ' site:hudl.com OR site:youtube.com'), 'Video ↗');
-    if (r.pbr) lk(String(r.pbr), 'PBR profile ↗', 'on');
+    if (r.pbr) lk(String(r.pbr), 'Prep Baseball ↗', 'on');
     mid.append(links);
     hero.append(mid);
     const sc = HB.el('div', 'hb-dials');
@@ -67,7 +67,7 @@
   dash.draw('pWhy', (el) => {
     const r = cur(); el.replaceChildren(); if (!r) return;
     const w = HB.obj(r.why) || {}; const sides = [['h', 'Hitting', r.fitH], ['p', 'Pitching', r.fitP]].filter(([k]) => w[k] && (r.role === 'Two-way' || (k === 'h') === (r.role !== 'Pitcher')));
-    if (!sides.length) { el.append(HB.el('p', 'hb-note', r.est && n(r.fit) !== null ? 'He was added from Nationwide, so this Impact is an estimate from his 2025-26 stats alone. It’s usually within a few points of the full score.' : 'No Impact yet: he needs a JUCO stat line with enough at-bats or innings.')); return; }
+    if (!sides.length) { el.append(HB.el('p', 'hb-note', r.est && n(r.fit) !== null ? 'We only have his stats, so this Impact is an estimate from his 2025-26 stats alone. It’s usually within a few points of the full score.' : 'No Impact yet: he needs a JUCO stat line with enough at-bats or innings.')); return; }
     const mx = Math.max(8, ...sides.flatMap(([k]) => w[k].map((x) => Math.abs(x[1]))));
     sides.forEach(([k, lab, fit]) => {
       if (sides.length > 1) el.append(HB.el('div', 'hb-sub', `${lab} · ${fit}`));
@@ -108,13 +108,13 @@
     if (P) el.append(line('Pitching', [['G', P.G], ['GS', P.GS], ['IP', P.IP], ['ERA', P.ERA], ['WHIP', P.WHIP], ['K', P.SO], ['BB', P.BB], ['K/9', P.K9], ['BB/9', P.BB9], ['BAA', HB.s3(P.BAA)], ['K-BB%', r.KBB]]));
     else if (n(r.IP) !== null) el.append(line('Pitching', [['IP', r.IP], ['ERA', r.ERA], ['K%', r.pK], ['BB%', r.pBB], ['K-BB%', r.KBB]]));
     if (!el.childNodes.length) el.append(HB.el('p', 'hb-note', 'No stats on file.'));
-    el.append(HB.el('p', 'hb-src', r.src === 'PBR board' ? 'Stats: The Baseball Cube team pages (2026).' : 'Stats: his school’s 2025-26 stats page (Great Lakes JUCO Stats).'));
+    el.append(HB.el('p', 'hb-src', r.peek || /PBR board$|Nationwide/.test(r.src || '') ? 'Stats: The Baseball Cube team pages (2026).' : 'Stats: his school’s 2025-26 stats page (Great Lakes JUCO Stats).'));
   });
 
   dash.draw('pStage', (el) => {
     el.replaceChildren(); const id = HB.p().pid; if (!id) return; const b = HB.board().get(String(id)) || {};
     const w = HB.el('div', 'hb-chips');
-    HB.STAGES.forEach((st) => { const c = HB.el('button', 'hb-chip' + (b.stage === st ? ' on' : ''), st); c.type = 'button'; c.addEventListener('click', () => HB.tap(c, () => HB.setBoard(id, { stage: b.stage === st ? null : st }))); w.append(c); });
+    HB.STAGES.forEach((st) => { const c = HB.el('button', 'hb-chip' + (b.stage === st ? ' on' : ''), HB.SAY[st]); c.type = 'button'; c.addEventListener('click', () => HB.tap(c, () => HB.setBoard(id, { stage: b.stage === st ? null : st }))); w.append(c); });
     el.append(w);
     const row = HB.el('div', 'hb-chips'); row.append(HB.el('span', 'hb-lab', 'Depth chart'));
     HB.POS.forEach((p) => { const c = HB.el('button', 'hb-chip sm' + (b.pin === p ? ' on' : ''), p); c.type = 'button'; c.addEventListener('click', () => HB.tap(c, () => HB.setBoard(id, { pin: b.pin === p ? null : p }))); row.append(c); });
@@ -138,16 +138,7 @@
   // forms on the profile
   const val = (sel) => { const e = document.querySelector(sel); return e ? String(e.value || '').trim() : ''; };
   const clear = (sel) => document.querySelectorAll(sel).forEach((e) => { e.value = ''; });
-  document.querySelectorAll('#ct-add').forEach((b) => b.addEventListener('click', async () => {
-    const id = HB.p().pid; if (!id) return; const dt = val('#ct-date');
-    b.disabled = true; const ok = await HB.add('data/team/contacts', { pid: String(id), kind: val('#ct-kind') || 'Call', note: val('#ct-note').slice(0, 300), at: dt ? new Date(dt + 'T12:00:00').toISOString() : new Date().toISOString(), by: await HB.who() });
-    b.disabled = false; if (ok) clear('#ct-note');
-  }));
   document.querySelectorAll('#nx-save').forEach((b) => b.addEventListener('click', () => { const id = HB.p().pid; const at = val('#nx-date'); if (!id || !at) return; HB.setBoard(id, { next: { at, what: val('#nx-what').slice(0, 80) } }); clear('#nx-what'); }));
-  document.querySelectorAll('#note-add').forEach((b) => b.addEventListener('click', async () => { const id = HB.p().pid; const text = val('#note-text'); if (!id || !text) return; b.disabled = true; const ok = await HB.add('data/team/notes', { pid: String(id), text: text.slice(0, 1000), by: await HB.who(), at: new Date().toISOString() }); b.disabled = false; if (ok) clear('#note-text'); }));
   document.querySelectorAll('#mj-save').forEach((b) => b.addEventListener('click', () => { const id = HB.p().pid; const v = val('#mj-what').slice(0, 60); if (!id || !v) return; HB.setBoard(id, { major: v }); clear('#mj-what'); }));
-  // the floating button steps aside once the work card is on screen
-  if ('IntersectionObserver' in window) { const w = document.getElementById('p-work'), j = document.getElementById('jump-work'); if (w && j) new IntersectionObserver((e) => { j.hidden = e[0].isIntersecting; }).observe(w); }
-  document.querySelectorAll('#jump-work').forEach((b) => b.addEventListener('click', () => { const w = document.getElementById('p-work'); if (w) { w.scrollIntoView({ block: 'start' }); const f = document.getElementById('ct-kind'); if (f) f.focus({ preventScroll: true }); } }));
   document.querySelectorAll('#cmt-save').forEach((b) => b.addEventListener('click', () => { const id = HB.p().pid; const school = val('#cmt-school').slice(0, 60); if (!id || !school) return; HB.setBoard(id, { noCmt: false, cmt: { school, lv: val('#cmt-lv') || 'D1', at: new Date().toISOString() } }); clear('#cmt-school'); }));
 })();

@@ -106,7 +106,7 @@
   dash.draw('needsTable', (el) => {
     if (!HB.sc() || dash.data('roster').status === 'loading') { HB.loading(el, 'roster'); return; }
     el.replaceChildren(); const nd = HB.needs();
-    const hd = HB.el('div', 'hb-nrow h'); ['Spot', 'Plan', 'Back', 'Pinned', 'Open', 'Pipeline', 'Top priority available'].forEach((x) => hd.append(HB.el('span', '', x))); el.append(hd);
+    const hd = HB.el('div', 'hb-nrow h'); ['Spot', 'Plan', 'Back', 'Pinned', 'Open', 'On list', 'Top priority available'].forEach((x) => hd.append(HB.el('span', '', x))); el.append(hd);
     HB.POS.forEach((p) => {
       const o = nd[p]; const row = HB.el('div', 'hb-nrow' + (o.open > o.pipe ? ' short' : ''));
       row.append(HB.el('b', 'pos', p));
@@ -114,7 +114,7 @@
       inp.addEventListener('change', () => { const v = Math.max(0, Math.min(30, Math.round(+inp.value || 0))); HB.save('data/team/needs/' + p, { target: v }); });
       const c = HB.el('span'); c.append(inp); row.append(c);
       row.append(HB.el('span', '', String(o.ret)), HB.el('span', '', String(o.pinned)), HB.el('b', 'open', String(o.open)), HB.el('span', '', String(o.pipe)));
-      const tb = HB.el('button', 'hb-link', `${o.top} →`); tb.type = 'button'; tb.addEventListener('click', () => { dash.setParams({ pos: p, quad: 'Top priority', all: false }); HB.show('board'); HB.top(); }); const c2 = HB.el('span'); c2.append(tb); row.append(c2);
+      const tb = HB.el('button', 'hb-link', `${o.top} →`); tb.type = 'button'; tb.addEventListener('click', () => { HB.goFind({ set: 'best', pos: p }); }); const c2 = HB.el('span'); c2.append(tb); row.append(c2);
       el.append(row);
     });
     HB.handNote(el, nd);

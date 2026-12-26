@@ -23,9 +23,9 @@
   let mix = null;
   const players = () => {
     load('players'); load('added'); const p = DATA.players || { status: 'loading', data: [] }, a = DATA.added;
-    if (p.status !== 'ok' || !a || a.status !== 'ok' || !a.data.some((r) => !r.off)) return p;
-    if (mix && mix.p === p.data && mix.a === a.data) return mix.out;
-    const have = new Set(p.data.map((r) => String(r.id))); mix = { p: p.data, a: a.data, out: { status: 'ok', data: p.data.concat(a.data.filter((r) => !r.off && !have.has(String(r.id)))) } }; return mix.out;
+    const pk = window.HB_PEEK || null; if (p.status !== 'ok' || !a || a.status !== 'ok' || (!pk && !a.data.some((r) => !r.off))) return p;
+    if (mix && mix.p === p.data && mix.a === a.data && mix.k === pk) return mix.out;
+    const have = new Set(p.data.map((r) => String(r.id))); const more = a.data.filter((r) => !r.off && !have.has(String(r.id))); if (pk && !have.has(String(pk.id)) && !more.some((r) => String(r.id) === String(pk.id))) more.push(pk); mix = { p: p.data, a: a.data, k: pk, out: { status: 'ok', data: p.data.concat(more) } }; return mix.out;
   };
   const data = (id) => {
     if (id === 'players') return players();

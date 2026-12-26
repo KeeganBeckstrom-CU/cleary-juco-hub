@@ -22,13 +22,8 @@
   const frame = (node, build) => { if (!node.__body) { const c = el('div'); build(c); node.__body = el('div'); node.replaceChildren(c, node.__body); } return node.__body; };
 
   // ---------- nationwide ----------
-  Object.assign(st, { nq: '', npos: 'all', ndist: 'any', nset: 'all', nsort: 'im', nationN: 60, nopen: '' });
-  const GL = ['MI', 'OH', 'IN', 'IL', 'WI'];
-  const SETS = [['all', 'Everyone'], ['off', 'Not on the board'], ['lhp', 'Lefties'], ['away', 'Midwest kids far from home'], ['summer', 'Played summer ball']];
-  const midwest = (r) => n(r.mi) !== null && r.mi <= 300 && !GL.includes(r.s);
   const added = () => { const d = dash.data('added'); const m = new Map(); if (d.status === 'ok') d.data.forEach((r) => { if (!r.off) m.set(String(r.id), r); }); return m; };
   const onBoard = (r, ad, by) => { const id = r.bd || (ad.has(r.i) ? r.i : null); return id && by && by.has(String(id)) ? String(id) : null; };
-  const impOf = (r, by) => { const b = r.bd && by ? by.get(String(r.bd)) : null; const v = b ? n(b.fit) : null; return v !== null ? v : n(r.im); };
   const hitTxt = (H) => `${H[0]} PA · ${f3(H[1])}/${f3(H[2])}/${f3(H[3])} · ${H[4]} HR · ${H[5]} SB · K ${H[6]}% · BB ${H[7]}%`;
   const pitTxt = (P) => `${P[0]} IP · ${P[1] === undefined || P[1] === null ? '—' : P[1].toFixed(2)} ERA · ${P[2]} K, ${P[3]} BB · K-BB ${P[6]}%`;
   const sumTxt = (s) => `${s.lg}${/league/i.test(s.lg) ? '' : ' League'}, ${s.tm}: ` + (s.k === 'h' ? `${s.l[0]} PA, ${s.l[1]}, ${s.l[2]} OPS, ${s.l[3]} HR` : `${s.l[0]} IP, ${s.l[1]} ERA, ${s.l[2]} K, ${s.l[3]} BB`);
@@ -38,43 +33,9 @@
     IP: P ? P[0] : null, ERA: P && P[1] !== undefined ? P[1] : null, pK: P ? P[4] : null, pBB: P ? P[5] : null, KBB: P ? P[6] : null, fitH: n(r.iH), fitP: n(r.iP), fit: n(r.im), sample: n(r.im) === null ? 'Small' : 'OK', est: 1, committed: r.ck && r.ck.cm ? 'Yes' : null, commit: r.ck && r.ck.cm ? r.ck.cm[0] : null, commitLv: r.ck && r.ck.cm ? 'D1' : null, commitSrc: r.ck && r.ck.cm ? r.ck.cm[2] : null, commitAt: r.ck && r.ck.cm ? r.ck.cm[1] : null, commitBy: 'Claude’s lookup', ht: r.ht || null, wt: r.wt || null, pbr: r.pbr ? 'https://www.prepbaseballreport.com' + r.pbr : null }; };
   const addTo = async (r) => HB.save('data/team/added/' + r.i, Object.assign(boardRow(r), { off: null, at: new Date().toISOString(), by: await HB.who() }));
 
-  dash.draw('nation', (node) => {
-    const d = file('nation'); if (!d) return wait(node, 'nation'); const R = d.rows || d; if (empty(R)) return none(node);
-    const by = HB.byId(), ad = added(); if (!by) return wait(node, 'players');
-    const body = frame(node, (c) => {
-      const seg = el('div', 'hb-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which players'); SETS.forEach(([k, t]) => { const b = btn(k === 'all' ? '' : '', t, () => { st.nset = k; st.nationN = 60; redraw('nation'); }); b.dataset.k = k; seg.append(b); }); node.__seg = seg;
-      const row = el('div', 'hb-controls'); row.append(findBox('nq', 'nation', 'Name, school, town or state'), pick('npos', 'nation', 'Position', [['all', 'All positions'], ['H', 'All hitters'], ['PP', 'All pitchers'], ['C', 'C'], ['1B', '1B'], ['IF', 'IF'], ['OF', 'OF'], ['RHP', 'RHP'], ['LHP', 'LHP'], ['P?', 'P (hand unknown)']]), pick('ndist', 'nation', 'Hometown distance from Howell', [['any', 'Any hometown'], ['100', 'Home within 100 mi'], ['250', 'Home within 250 mi'], ['400', 'Home within 400 mi']]), pick('nsort', 'nation', 'Sort', [['im', 'Best Impact first'], ['mi', 'Closest home first'], ['kbb', 'Best K-BB% first'], ['ops', 'Best OPS first'], ['ip', 'Most innings first']]));
-      const s2 = el('div', 'hb-controls'); s2.append(seg); c.append(s2, row);
-    });
-    node.__seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === st.nset));
-    const q = norm(st.nq).trim(), dm = st.ndist === 'any' ? null : +st.ndist, isP = (r) => /HP|P\?/.test(r.b);
-    let L = R.filter((r) => (st.npos === 'all' || (st.npos === 'H' ? !!r.H : st.npos === 'PP' ? !!r.P : r.b === st.npos)) && (dm === null || (n(r.mi) !== null && r.mi <= dm)) && (st.nset === 'all' || (st.nset === 'off' ? !onBoard(r, ad, by) : st.nset === 'lhp' ? r.b === 'LHP' : st.nset === 'away' ? midwest(r) : !!r.su)) && (!q || norm([r.n, r.j, r.hm, r.s, r.hs].join(' ')).includes(q)));
-    const big = -1e9, v = { im: (r) => impOf(r, by) ?? big, mi: (r) => n(r.mi) === null ? big : -r.mi, kbb: (r) => r.P && r.P[0] >= 15 ? r.P[6] : big, ops: (r) => r.H && r.H[0] >= 50 ? r.H[2] + r.H[3] : big, ip: (r) => r.P ? r.P[0] : big }[st.nsort];
-    const gone = (r) => r.ck && r.ck.cm ? 1 : 0; L = L.map((r) => [r, v(r)]).sort((a, b) => (st.nset === 'away' ? gone(a[0]) - gone(b[0]) : 0) || b[1] - a[1]).map((x) => x[0]);
-    const box = el('div', 'hb-card'); box.append(el('h3', '', `${L.length.toLocaleString()} player${L.length === 1 ? '' : 's'}`), el('p', 'hb-note', `2025-26 freshmen from ${(d.teams || 0).toLocaleString()} JUCOs, with 30+ plate appearances or 8+ innings. An Impact with ≈ is an estimate from his stats alone. Commitments have only been looked up for the players marked “Checked”.`));
-    L.slice(0, st.nationN).forEach((r) => box.append(nRow(r, by, ad)));
-    if (!L.length) box.append(el('div', 'hb-empty', 'Nobody matches those filters.')); if (L.length > st.nationN) box.append(more('nation', st.nationN, L.length));
-    body.replaceChildren(box);
-  });
-  const nRow = (r, by, ad) => {
-    const id = onBoard(r, ad, by), open = st.nopen === r.i, w = el('div', 'hb-nrowx' + (open ? ' open' : '')); w.dataset.i = r.i;
-    const head = btn('hb-prow', '', () => { st.nopen = open ? '' : r.i; redraw('nation'); }); head.setAttribute('aria-expanded', open ? 'true' : 'false');
-    const tx = el('div', 'tx'), b = el('b'); b.append(el('span', 'hb-pos', r.b === 'P?' ? 'P' : r.b === 'UT' && !r.pos ? 'HIT' : r.b), document.createTextNode(r.n)); if (id) b.append(el('span', 'hb-onb', 'On the board')); const ck = r.ck; if (ck && ck.cm) b.append(el('span', 'hb-onb cm', 'Committed: ' + ck.cm[0])); else if (ck) b.append(el('span', 'hb-onb ck', 'Checked'));
-    tx.append(b, el('small', '', [r.j + ' (' + r.s + ')', town(r.hm) + (n(r.mi) !== null ? `, ${r.mi.toLocaleString()} mi` : '')].filter((x) => x && x !== '').join(' · ')), el('small', 'ln', r.P && (/HP|P\?/.test(r.b) || !r.H) ? pitTxt(r.P) : r.H ? hitTxt(r.H) : ''));
-    const im = impOf(r, by), e = el('span', 'hb-pair'), i = el('span', 'i'); i.append(el('b', '', im === null ? '—' : (r.bd && by.has(String(r.bd)) && n(by.get(String(r.bd)).fit) !== null ? '' : '≈') + im), el('small', '', 'IMP')); e.append(i); head.append(tx, e); w.append(head);
-    if (!open) return w;
-    const x = el('div', 'hb-nx'); const line = (k, t) => { const p = el('p'); p.append(el('span', 'k', k), document.createTextNode(t)); x.append(p); };
-    line('Player', [r.y, r.pos, r.ht, r.wt && r.wt !== '0' ? r.wt + ' lb' : '', r.ba || r.th ? 'B/T ' + (r.ba || '?') + '/' + (r.th || '?') : '', r.hs].filter(Boolean).join(' · '));
-    if (r.H) line('Hitting', hitTxt(r.H)); if (r.P) line('Pitching', pitTxt(r.P)); (r.su || []).forEach((s) => line('Summer 2026', sumTxt(s)));
-    if (/HP|P\?/.test(r.b) && !r.th) line('Hand', 'Not on file. Check it before you call him.'); else if (r.ts) line('Hand', 'From his Prep Baseball profile.');
-    if (r.ck) { const c = r.ck, p = el('p'), t = el('span'); p.append(el('span', 'k', 'Commitment'), t); if (c.cm) t.append(document.createTextNode(`${c.cm[0]}, ${new Date(c.cm[1] + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. `), ext('Source', c.cm[2])); else t.textContent = `None found on ${HB.fmtD(c.d + 'T12:00')}${c.np ? '. He has no Prep Baseball page, so this one is weaker' : ''}. That doesn’t prove he’s available.`; x.append(p); if (c.mv) { const q = el('p'), u = el('span'); q.append(el('span', 'k', 'Now at'), u); u.append(document.createTextNode(c.mv[0] + ' this year. '), ext('Source', c.mv[1])); x.append(q); } if (c.pv) line('Before', c.pv + '. That was his college or commitment before this JUCO, so check how many seasons he has left.'); if (c.hc && c.hc < 2025) line('High school', 'Class of ' + c.hc + '.'); }
-    const a = el('div', 'hb-chips'); const msg = el('p', 'hb-unsaved', 'That wasn’t saved. Check your connection and try again.'); msg.hidden = true;
-    if (id) { a.append(btn('hb-btn red', 'Open his page', () => HB.open(id))); if (!r.bd) a.append(btn('hb-btn', 'Take off the board', (ev) => HB.tap(ev.currentTarget, async () => { const row = Object.assign({}, ad.get(r.i), { off: 1, at: new Date().toISOString(), by: await HB.who() }); delete row.id; msg.hidden = await HB.save('data/team/added/' + r.i, row); }))); }
-    else a.append(btn('hb-btn red', 'Add to the board', (ev) => HB.tap(ev.currentTarget, async () => { msg.hidden = await addTo(r); })));
-    if (r.pbr) a.append(ext('Prep Baseball', 'https://www.prepbaseballreport.com' + r.pbr)); a.append(ext('Baseball Cube', 'https://www.thebaseballcube.com/content/player/' + r.i.slice(1) + '/'));
-    x.append(a, msg); w.append(x); return w;
-  };
-  HB.openNation = (i) => { const d = file('nation'); const r = d && (d.rows || d).find((x) => x.i === i); if (!r) return; Object.assign(st, { nset: 'all', npos: 'all', ndist: 'any', nq: r.n, nopen: i, nationN: 60 }); HB.show('nation'); document.querySelectorAll('#nation .hb-find').forEach((b) => { b.value = r.n; }); document.querySelectorAll('#nation select').forEach((s) => { if (s.options[0].value !== 'im') s.selectedIndex = 0; }); redraw('nation'); HB.top(); };
+  // the nationwide file, for Find players and the player page (hb-easy.js)
+  let NI = null; const nat = () => { const d = file('nation'); if (!d) return null; const R = d.rows || d; if (!NI || NI.R !== R) { NI = { R, i: new Map(), b: new Map() }; R.forEach((r) => { NI.i.set(r.i, r); if (r.bd) NI.b.set(String(r.bd), r); }); } return NI; };
+  HB.nat = { byI: (i) => { const x = nat(); return x && x.i.get(String(i)) || null; }, byBoard: (id) => { const x = nat(); return x && x.b.get(String(id)) || null; }, board: (id) => { const b = dash.data('players'); return b.status === 'ok' && b.data.some((r) => String(r.id) === String(id) && !r.est); }, onBoard: (r) => { const by = HB.byId(); const id = r.bd && by && by.has(String(r.bd)) ? String(r.bd) : by && by.has(r.i) && !by.get(r.i).peek ? r.i : null; return id; }, hitTxt, pitTxt, boardRow, addTo };
   HB.nationHits = (q) => { const d = dash.data('nation'); if (d.status !== 'ok') return []; const R = d.data.rows || d.data, by = HB.byId(), ad = added(); return R.filter((r) => norm(r.n).includes(norm(q)) && !onBoard(r, ad, by)); };
 
   // ---------- bounce-backs ----------
@@ -97,8 +58,8 @@
     const box = el('div', 'hb-card'); box.append(el('h3', '', `${L.length.toLocaleString()} ${st.sk === 'p' ? 'pitchers' : 'hitters'}`), el('p', 'hb-note', st.sk === 'p' ? 'Best strikeouts minus walks per inning first, among pitchers with 10+ innings.' : 'Best OPS first, among hitters with 40+ plate appearances.'));
     L.slice(0, st.summerN).forEach((r) => {
       const bd = r.bd && by.has(String(r.bd)) ? String(r.bd) : null, go = bd ? () => HB.open(bd) : r.nt ? () => HB.openNation(r.nt) : null; const w = go ? btn('hb-prow', '', go) : el('div', 'hb-prow still');
-      const t = el('div', 'tx'), b = el('b'); b.append(el('span', 'hb-pos', r.pos || (r.k === 'p' ? 'P' : '—')), document.createTextNode(r.n)); if (bd) b.append(el('span', 'hb-onb', 'On the board')); t.append(b, el('small', '', [r.sc, town(r.hm)].filter(Boolean).join(' · ')), el('small', 'ln', sumTxt(r))); w.append(t);
-      const im = bd ? n(by.get(bd).fit) : null; if (im !== null) { const e = el('span', 'hb-pair'), i = el('span', 'i'); i.append(el('b', '', String(im)), el('small', '', 'IMP')); e.append(i); w.append(e); } box.append(w);
+      const t = el('div', 'tx'), b = el('b'); b.append(el('span', 'hb-pos', r.pos || (r.k === 'p' ? 'P' : '—')), document.createTextNode(r.n)); if (bd) b.append(el('span', 'hb-onb', 'On our board')); t.append(b, el('small', '', [r.sc, town(r.hm)].filter(Boolean).join(' · ')), el('small', 'ln', sumTxt(r))); w.append(t);
+      const im = bd ? n(by.get(bd).fit) : null; if (im !== null) { const e = el('span', 'hb-pair'), i = el('span', 'i'); i.append(el('b', '', String(im)), el('small', '', 'Impact')); e.append(i); w.append(e); } box.append(w);
     });
     if (!L.length) box.append(el('div', 'hb-empty', 'Nobody matches those filters.')); if (L.length > st.summerN) box.append(more('summer', st.summerN, L.length)); body.replaceChildren(box);
   });
@@ -127,13 +88,13 @@
     const t = !g.t || /TB[AD]/i.test(g.t) ? 'time not set' : g.t + ' ' + g.tz; w.append(el('small', '', [f ? HB.fmtD(g.d + 'T12:00') : null, t, g.k > 1 ? g.k + ' games' : null, g.n ? 'neutral site' + (g.v ? ': ' + g.v : '') : null, g.mi !== null ? `${g.mi} mi from Howell` : null].filter(Boolean).join(' · ')));
     if (g.T.length) { const c = el('div', 'hb-chips'); g.T.slice(0, 5).forEach(([r, s]) => { const b = btn('hb-chip sm' + (s.quad === 'Top priority' ? ' top' : ''), r.name + ' ' + s.impact, () => HB.open(r.id)); c.append(b); }); if (g.T.length > 5) c.append(el('span', 'hb-note', `+${g.T.length - 5} more`)); w.append(c); } return w;
   };
-  Object.assign(st, { gw: 'next', gd: '150', gt: 'all', gamesN: 60, gtop: false });
+  Object.assign(st, { gw: 'next', gd: '150', gt: 'all', gamesN: 20, gtop: false });
   dash.draw('games', (node) => {
     const L0 = games(); if (!L0) { const d = dash.data('games'); if (d.status === 'ok' && empty(d.data.rows || d.data)) return none(node); return wait(node, 'games'); }
     const tm = HB.teams(), d = file('games'); const body = frame(node, (c) => {
       const row = el('div', 'hb-controls'); const T = (d.full || []).map((id) => tm.get(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
-      row.append(pick('gw', 'games', 'When', [['next', 'Next 60 games up'], ['7', 'Next 7 days'], ['30', 'Next 30 days'], ['02', 'February'], ['03', 'March'], ['04', 'April'], ['05', 'May'], ['all', 'Whole season']]), pick('gd', 'games', 'Distance from Howell', [['60', 'Within 60 mi'], ['100', 'Within 100 mi'], ['150', 'Within 150 mi'], ['250', 'Within 250 mi'], ['any', 'Any distance']]), pick('gt', 'games', 'JUCO', [['all', 'Every JUCO'], ...T.map((t) => [t.id, t.name])]));
-      const lab = el('label', 'hb-check'), i = el('input'); i.type = 'checkbox'; i.checked = st.gtop; i.addEventListener('change', () => { st.gtop = i.checked; redraw('games'); }); lab.append(i, document.createTextNode(' Only with a top-priority player')); row.append(lab); c.append(row);
+      row.append(pick('gw', 'games', 'When', [['next', 'Coming up next'], ['7', 'Next 7 days'], ['30', 'Next 30 days'], ['02', 'February'], ['03', 'March'], ['04', 'April'], ['05', 'May'], ['all', 'Whole season']]), pick('gd', 'games', 'Distance from Howell', [['60', 'Within 60 mi'], ['100', 'Within 100 mi'], ['150', 'Within 150 mi'], ['250', 'Within 250 mi'], ['any', 'Any distance']]), pick('gt', 'games', 'JUCO', [['all', 'Every JUCO'], ...T.map((t) => [t.id, t.name])]));
+      const lab = el('label', 'hb-check'), i = el('input'); i.type = 'checkbox'; i.checked = st.gtop; i.addEventListener('change', () => { st.gtop = i.checked; redraw('games'); }); lab.append(i, document.createTextNode(' Only games with a best fit')); row.append(lab); c.append(row);
     });
     const now = today(), end = /^\d+$/.test(st.gw) && +st.gw > 5 ? plus(now, +st.gw) : null;
     const L = L0.filter((g) => g.d >= now && (!end || g.d <= end) && (!/^0\d$/.test(st.gw) || g.d.slice(5, 7) === st.gw) && (st.gt === 'all' || g.a === st.gt || g.h === st.gt) && (st.gd === 'any' || (g.mi !== null && g.mi <= +st.gd)) && (!st.gtop || g.top.length));
@@ -163,7 +124,7 @@
     const box = el('div', 'hb-card'); box.append(el('h3', '', 'Team by team'));
     T.forEach((t) => {
       const op = st.ropen === t.r.team, w = el('div', 'hb-nrowx' + (op ? ' open' : '')); const c = {}; t.g.forEach((p) => { c[p[2]] = (c[p[2]] || 0) + 1; }); const h = btn('hb-prow', '', () => { st.ropen = op ? '' : t.r.team; redraw('rivals'); }); h.setAttribute('aria-expanded', op ? 'true' : 'false');
-      const x = el('div', 'tx'); x.append(el('b', '', t.r.team + (t.r.team === 'Cleary' ? ' ★' : '')), el('small', '', PO.filter((p) => c[p]).map((p) => `${c[p]} ${p === 'P?' ? 'P' : p}`).join(', ') || 'none on file'), el('small', 'ln', `Those pitchers threw ${t.pct}% of its 2026 innings`)); const e = el('span', 'hb-pair'), i = el('span', 'i'); i.append(el('b', '', String(t.g.length)), el('small', '', 'LEAVING')); e.append(i); h.append(x, e); w.append(h);
+      const x = el('div', 'tx'); x.append(el('b', '', t.r.team + (t.r.team === 'Cleary' ? ' ★' : '')), el('small', '', PO.filter((p) => c[p]).map((p) => `${c[p]} ${p === 'P?' ? 'P' : p}`).join(', ') || 'none on file'), el('small', 'ln', `Those pitchers threw ${t.pct}% of its 2026 innings`)); const e = el('span', 'hb-pair'), i = el('span', 'i'); i.append(el('b', '', String(t.g.length)), el('small', '', 'Leaving')); e.append(i); h.append(x, e); w.append(h);
       if (op) { const z = el('div', 'hb-nx'); const ln = (p) => p[1] === 'p' ? `${p[5][0]} IP, ${p[5][1].toFixed(2)} ERA, ${p[5][2]} K, ${p[5][3]} BB` : `${p[5][0]} PA, ${f3(p[5][1])}/${f3(p[5][2])}/${f3(p[5][3])}, ${p[5][4]} HR`; [['Done after 2027', t.g], ['Already gone before 2027', t.now]].forEach(([lab, L]) => { if (!L.length) return; z.append(el('p', 'k', lab)); L.slice().sort((a, b) => PO.indexOf(a[2]) - PO.indexOf(b[2]) || b[5][0] - a[5][0]).forEach((p) => { const y = el('p'); y.append(el('span', 'hb-pos', p[2] === 'P?' ? 'P' : p[2]), document.createTextNode(` ${p[0]}: ${ln(p)}`)); z.append(y); }); }); w.append(z); }
       box.append(w);
     });
